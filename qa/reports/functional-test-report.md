@@ -17,12 +17,12 @@ The checks below ran on the production build. It was served under `/portfolioweb
 | `npm run typecheck` (TypeScript 5.9, `strict`, `checkJs`) | **Pass**: 0 errors |
 | `npm run validate:html` (html-validate 9) | **Pass**: 0 errors on all 8 HTML pages |
 | `npm run test:unit` (`node:test`) | **Pass**: 22 / 22 |
-| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 168 passed, 0 failed, 7 skipped |
+| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 171 passed, 0 failed, 8 skipped |
 
-The seven skips are by design:
+The eight skips are by design:
 
 - The keyboard test and the rail-overlap test run on desktop only.
-- The menu test runs on mobile only.
+- The menu test and the phone Query layout test run on mobile only.
 - The back/forward test uses the desktop rail.
 - The screen-framing, wheel-scrolling and mission-log tests are for desktop screens.
 
@@ -68,6 +68,8 @@ The seven skips are by design:
 
 | Check | Result |
 | --- | --- |
+| Kept simple | **Pass**: no decorative chapter or plate numbers, no project codes, no repeated facts in About, no example questions in the invitation; Contact gives the address once with three channels |
+| Query on phones | **Pass**: the core above a centred title and the command line; Clear clear of the menu button; the core steps aside once a conversation starts; the command line stays on screen and the page never scrolls |
 | Pause motion removed | **Pass**: there is no Pause motion button; an old saved pause is cleared and no longer stops motion |
 | Colour while scrolling | **Pass**: in both themes the colour layer is visible (nothing paints over it), follows the reading position, and takes the mood of the section on screen |
 | Sections as screens | **Pass**: no scroll snapping; Education, Architecture (every stage) and the Query invitation fit the screen exactly, and Contact and the footer share the last one, at 1920×1080, 1920×908, 1536×730, 1440×900, 1366×657 and 1280×720 |

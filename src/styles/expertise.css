@@ -1,17 +1,12 @@
 /* ---------- 03 · engineering disciplines: an editorial spread ----------
-   Four plates in an even two-by-two grid. Each plate is open on its edges: a rule in its
-   tone, a giant outlined number, the illustration, then the words. */
+   Four plates in an even two-by-two grid: a rule in its tone, the illustration, then the
+   words (name, focus, a line, the tools, where it's applied). */
 .expertise { overflow: clip; }
 .doms { display: grid; gap: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 64px); }
 @media (min-width: 900px) { .doms { grid-template-columns: 1fr 1fr; align-items: start; } }
 .dom { position: relative; display: grid; gap: 18px; padding-top: 18px; border-top: 2px solid var(--tone); }
-.dom__n {
-  position: absolute; right: 0; top: -0.2em; z-index: 0; pointer-events: none;
-  font: 700 clamp(4.5rem, 3rem + 5vw, 8rem) / 1 var(--font-display); letter-spacing: -0.06em;
-  color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--tone) 55%, transparent);
-}
 .dom__art {
-  position: relative; z-index: 1; height: clamp(150px, 16vw, 210px); margin-right: clamp(60px, 9vw, 120px); padding: 12px 18px;
+  position: relative; z-index: 1; height: clamp(150px, 16vw, 210px); padding: 12px 18px;
   border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--border)); border-radius: var(--r-lg);
   background:
     radial-gradient(ellipse 70% 90% at 50% 115%, var(--tone-soft), transparent 70%),
@@ -20,15 +15,11 @@
     color-mix(in srgb, var(--bg-1) 70%, transparent);
 }
 .dom__art .motif { width: 100%; height: 100%; }
-@media (max-width: 639.98px) { .dom__art { height: 120px; margin-right: 72px; padding: 8px 10px; } .dom__n { font-size: 4rem; } .dom { gap: 12px; } }
-.dom__code { position: absolute; left: 14px; top: 10px; font: 500 0.6875rem / 1 var(--font-mono); letter-spacing: 0.14em; color: var(--tone-tx); }
+@media (max-width: 639.98px) { .dom__art { height: 120px; padding: 8px 10px; } .dom { gap: 12px; } }
 .dom__body { position: relative; z-index: 1; display: grid; gap: 10px; }
 .dom__name { font: 700 clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem) / 1.05 var(--font-display); letter-spacing: -0.03em; }
 .dom__short { font: 500 0.8125rem / 1.4 var(--font-mono); letter-spacing: 0.06em; color: var(--tone-tx); }
 .dom__line { font-size: 1.0625rem; line-height: 1.55; color: var(--text); max-width: 36rem; }
-.dom__list { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--text-2); font-size: 0.875rem; }
-.dom__list li { position: relative; padding-left: 14px; }
-.dom__list li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 7px; height: 2px; background: var(--tone); }
 .dom__applied { color: var(--text-2); font-size: 0.9375rem; }
 .dom__applied .label { margin-right: 6px; color: var(--tone-tx); }
 .dom__applied a { display: inline-flex; align-items: center; gap: 4px; color: var(--tone-tx); font-weight: 600; text-decoration: none; white-space: nowrap; }

@@ -433,7 +433,18 @@ test.describe('homepage', () => {
       ['Power BI', 'Tableau', 'DAX', 'Business Intelligence', 'Data Storytelling'],
     ];
     for (const [i, list] of tools.entries()) await expect(plates.nth(i).locator('.tag')).toHaveText(list);
-    await expect(plates.nth(0).locator('.dom__n')).toHaveText('01');
+  });
+
+  test('kept simple: no decorative numbers or repeated facts', async ({ page }) => {
+    await page.goto('./');
+    // no giant outlined chapter or plate numbers, no D-0x / M-0x codes, no opening kicker line
+    await expect(page.locator('.sec-head__num, .dom__n, .dom__code, .px__code, .hero__kicker')).toHaveCount(0);
+    // About doesn't repeat Experience and Education; the invitation has no example questions
+    await expect(page.locator('.about__facts, .dom__list, .qpromo__chips')).toHaveCount(0);
+    // Contact gives the address once, with one set of channels
+    await expect(page.locator('#contact a[href^="mailto:"]')).toHaveCount(1);
+    await expect(page.locator('#contact .ch')).toHaveCount(3);
+    if (isMobile(page)) await expect(page.locator('.hero__studio')).toBeHidden();
   });
 
   test('the wordmark and back to top return to the top without adding #top', async ({ page }) => {
@@ -578,10 +589,12 @@ test.describe('homepage', () => {
     // the still frame is redrawn if the hero resizes (e.g. as web fonts arrive): compare once settled
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState('networkidle');
-    const a = await page.locator('[data-lattice]').screenshot();
+    // the canvas's own pixels (a screenshot of its area would also catch the live clock
+    // chip drawn over it, which changes when the minute turns)
+    const frame = () => page.locator('[data-lattice]').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+    const a = await frame();
     await page.waitForTimeout(600);
-    const b = await page.locator('[data-lattice]').screenshot();
-    expect(Buffer.compare(a, b)).toBe(0);
+    expect(await frame()).toBe(a);
     // the project schematics stay still drawings
     await page.locator('.px__card [data-sk]').first().scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);

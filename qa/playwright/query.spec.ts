@@ -68,6 +68,27 @@ test.describe('Query the Engineer', () => {
     await expect(page.locator('.qe__lead')).toBeVisible();
   });
 
+  test('on phones: the core first, then a centred title and the command line; the bar clears the menu button', async ({ page }) => {
+    test.skip(!isMobile(page), 'the phone layout');
+    await page.goto('./query-engineer/');
+    const core = page.locator('.qe__core svg');
+    await expect(core).toBeVisible();
+    const [c, t] = [await core.boundingBox(), await page.locator('.qe__title').boundingBox()];
+    expect(c!.y + c!.height).toBeLessThanOrEqual(t!.y + 1);
+    // Clear never sits under the floating menu button
+    const [clear, fab] = [await page.locator('[data-qe-clear]').boundingBox(), await page.locator('.fab').boundingBox()];
+    expect(clear!.x + clear!.width).toBeLessThanOrEqual(fab!.x);
+    // once a conversation starts the core steps aside for the transcript
+    await page.locator('[data-qe-input]').fill('What is your experience with Snowflake?');
+    await page.locator('[data-qe-input]').press('Enter');
+    await expect(page.locator('.qe-msg--a .qe-ans__title')).toHaveText('Experience with Snowflake');
+    await expect(core).toBeHidden();
+    // the command line stays on screen, and the page itself never scrolls
+    const form = (await page.locator('.qe__form').boundingBox())!;
+    expect(form.y + form.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+  });
+
   test('Ask with nothing typed goes back to the box', async ({ page }) => {
     await page.goto('./query-engineer/');
     await page.locator('.qe__send').click();

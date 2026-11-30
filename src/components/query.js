@@ -54,8 +54,8 @@ const queryPage = ({ kb, base }) => `<main id="main" class="qe" data-qe data-bas
   <template id="qe-arrow">${icon('arrowRight', 'i-go')}</template>
   <div class="container qe__frame">
     <header class="qe__bar">
-      <a class="qe__back" href="${base}">${icon('arrowLeft')}<span class="qe__back-l">Return to portfolio</span><span class="qe__back-s" aria-hidden="true">Back</span></a>
-      <p class="qe__brand" aria-hidden="true"><b>DF</b>//<span>Query console</span></p>
+      <a class="qe__back" href="${base}">${icon('arrowLeft')}<span class="qe__back-l">Return to portfolio</span></a>
+      <p class="qe__brand" aria-hidden="true"><i class="qe__mini"></i><b>DF</b><span class="qe__sep">//</span><span>Query console</span></p>
       <button class="qe__clear js-only" type="button" data-qe-clear>Clear</button>
     </header>
 
@@ -116,7 +116,6 @@ const queryPromo = ({ kb }) => {
         <p class="qpromo__a-title">${esc(sample.title)}</p>
         <ul>${firstItems.map((i) => `<li><b>${esc(i.label)}</b> ${esc(i.text.length > 96 ? i.text.slice(0, 94).replace(/\s+\S*$/, '') + '…' : i.text)}</li>`).join('')}</ul>
       </div>
-      <ul class="qpromo__chips">${[0, 3, 4].map((n) => `<li>${esc(kb.suggestions[n])}</li>`).join('')}</ul>
     </div>
   </div>
 </section>`;

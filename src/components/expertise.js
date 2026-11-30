@@ -7,13 +7,11 @@ const { MOTIFS } = require('./motifs.js');
 const { secHead, tags, icon, esc } = require('./ui.js');
 
 const plate = (d, i) => `      <article class="dom dom--${i % 2 ? 'b' : 'a'}" data-tone="${d.tone}" data-domain data-reveal style="--i:${i % 2}" aria-labelledby="dom-${d.id}">
-        <span class="dom__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-        <div class="dom__art">${MOTIFS[d.motif]()}<span class="dom__code">${d.code}</span></div>
+        <div class="dom__art">${MOTIFS[d.motif]()}</div>
         <div class="dom__body">
           <h3 class="dom__name" id="dom-${d.id}">${esc(d.name)}</h3>
           <p class="dom__short">${d.short}</p>
           <p class="dom__line">${d.line}</p>
-          <ul class="dom__list">${d.involves.map((x) => `<li>${x}</li>`).join('')}</ul>
           ${tags(d.tech, 'tag tag--tone')}
           <p class="dom__applied"><span class="label">Applied</span> ${d.applied} <a href="${d.link}">${d.link.startsWith('#') ? 'See the projects' : 'See the project'}<span class="visually-hidden">: ${esc(d.name)}</span>${icon('arrowRight')}</a></p>
         </div>

@@ -145,6 +145,7 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 
 **Query the Engineer** (`/query-engineer/`) is a transparent, local assistant, not an AI chatbot. It has no model, no API and no network calls.
 - **The console:** a bar with the way back and Clear. Before the first question, only the title, one line and the command line, centred; no suggested questions. Once a conversation starts, the title shrinks to one line above the transcript. Answers keep to a readable width (720px). On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout of the visitor's own question count. A grid floor recedes beneath.
+- **On phones:** a slim bar (back arrow, a turning ring beside "Query console", Clear, all clear of the floating menu button); the instrument core, smaller, above a centred title and the command line; once a conversation starts the core steps aside and the transcript fills the screen. The console is sized to what the on-screen keyboard leaves visible (`--qe-h`, from `query-ui.js`; Android also resizes the page itself, via `interactive-widget=resizes-content`).
 - **Without JavaScript:** the eight common questions are still answered, pre-rendered (see below).
 - **Where answers come from:** `src/scripts/query-engine.js` matches a question against `src/data/query.js`, which the build assembles from the same data as the pages.
 - **Adding knowledge:** add it to the data. Add aliases for a project or organisation in `src/data/query.js`.

@@ -1,5 +1,6 @@
 // 09 · Establish connection: the conclusion. There is no form (no working submission
-// back end exists), so the channels are direct: email, LinkedIn, GitHub, and the résumé.
+// back end exists), so the channels are direct: the email address itself, then LinkedIn,
+// GitHub and the résumé.
 const site = require('../data/site.js');
 const { icon, ext } = require('./ui.js');
 
@@ -20,15 +21,10 @@ const contact = () => `<section class="section contact screen" id="contact" aria
         <button class="contact__copy js-only" type="button" data-copy="${site.email}">${icon('copy', 'i-copy')}${icon('check', 'i-done')}<span>Copy email</span></button>
         <span class="contact__copied" role="status" data-copy-status></span>
       </div>
-      <div class="contact__actions">
-        <a class="btn btn--primary" href="mailto:${site.email}">${icon('mail')}Send an email</a>
-        ${ext(site.resume, `${icon('download')}Download Resume`, 'btn')}
-      </div>
     </div>
     <div class="contact__panel" data-reveal style="--i:1">
       <p class="label contact__panel-h">Channels</p>
       <ul class="channels">
-        ${channel('mail', 'Email', site.email, `mailto:${site.email}`, false)}
         ${channel('linkedin', 'LinkedIn', 'in/gaurang-ashava', site.linkedin, true)}
         ${channel('github', 'GitHub', 'gaurangg123', site.github, true)}
         ${channel('file', 'Résumé', 'View or download (Google Drive)', site.resume, true)}

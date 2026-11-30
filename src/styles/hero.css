@@ -32,8 +32,6 @@ html:not(.js) .hero__art {
 .hero__status .ico { width: 14px; height: 14px; }
 .hero__clock { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--border-2); color: var(--text); font-variant-numeric: tabular-nums; }
 
-.hero__kicker { margin-bottom: clamp(10px, 2vh, 18px); font: 500 var(--fs-label) / 1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-2); }
-.hero__kicker > span:first-child { color: var(--cyan); }
 
 /* the name: two lines, the second pushed right — an editorial stagger */
 .hero__title { display: grid; gap: clamp(8px, 1.4vh, 16px); }
@@ -67,6 +65,10 @@ html:not(.js) .hero__art {
   .hero__scrim { background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-0) 30%, transparent) calc(64px + clamp(80px, 22vw, 220px)), color-mix(in srgb, var(--bg-0) 88%, transparent) calc(64px + clamp(150px, 38vw, 330px)), var(--bg-0) 100%); }
   html:not(.js) .hero__art { background-position: 70% 0; background-size: auto 46%; -webkit-mask-image: radial-gradient(ellipse 62% 25% at 70% 22%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 62% 25% at 70% 22%, #000 60%, transparent 100%); }
   .hero__studio { margin-bottom: 20px; }
+}
+/* phones: the status chips sat crowded over the lattice; the opening starts with the name */
+@media (max-width: 639.98px) {
+  .hero__studio { display: none; }
   .hero__scroll { display: none; }
 }
 @media (max-width: 479.98px) {

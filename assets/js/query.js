@@ -485,6 +485,20 @@
     if (smooth) setTimeout(finish, 420); else finish();
   };
 
+  // phones: the console fits the part of the screen the on-screen keyboard leaves visible
+  // (not while pinch-zoomed, when the visible part is a magnified window onto the page)
+  var vv = window.visualViewport;
+  if (vv) {
+    var view = vv;
+    var fit = function () {
+      if (Math.abs(view.scale - 1) > 0.01) return;
+      page.style.setProperty('--qe-h', Math.round(view.height) + 'px');
+      if (window.pageYOffset) window.scrollTo(0, 0);
+    };
+    view.addEventListener('resize', fit);
+    fit();
+  }
+
   // phones: a shorter prompt that fits the box
   var short = input.getAttribute('data-short');
   if (short && window.matchMedia('(max-width: 479.98px)').matches) input.placeholder = short;

@@ -26,9 +26,6 @@ html:not(.js) .hero__art { background: url("../hero/lattice-poster.webp") 72% 50
 .hero__status .chip { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--glass); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .hero__status .ico { width: 14px; height: 14px; }
 .hero__clock { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--border-2); color: var(--text); font-variant-numeric: tabular-nums; }
-.hero__motion { gap: 7px; height: 32px; min-width: 44px; transition: color var(--t-fast) ease, border-color var(--t-fast) ease; }
-.hero__motion[aria-pressed="true"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
-@media (hover: hover) { .hero__motion:hover { color: var(--text); border-color: var(--border-2); } }
 
 .hero__kicker { margin-bottom: clamp(10px, 2vh, 18px); font: 500 var(--fs-label) / 1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-2); }
 .hero__kicker > span:first-child { color: var(--cyan); }

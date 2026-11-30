@@ -16,7 +16,6 @@ const hero = () => `<section class="hero" id="home" aria-labelledby="hero-title"
       <ul class="hero__status" aria-label="Status">
         <li class="chip"><span class="dot"></span>Online</li>
         <li class="chip">${icon('pin')}<span>Pune, IN</span><span class="hero__clock"><span class="visually-hidden">, local time </span><span data-clock>IST</span></span></li>
-        <li class="js-only"><button class="chip hero__motion" type="button" data-motion-toggle aria-pressed="false">${icon('motion')}<span data-motion-label>Pause motion</span></button></li>
       </ul>
     </div>
 

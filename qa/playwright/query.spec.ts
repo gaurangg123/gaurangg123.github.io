@@ -14,15 +14,13 @@ test.describe('Query the Engineer', () => {
     await expect(page).toHaveTitle(/Query the Engineer/);
     await expect(page.locator('h1')).toHaveText(/Query\s+the\s+Engineer\./);
     await expect(page.getByText('Curious about what I build, how I think, or the technologies I work with?')).toBeVisible();
-    // the full description and the "how this works" note on wide screens; phones keep the
-    // page to one screen with a shorter note in the conversation's header
-    if (isMobile(page)) {
-      await expect(page.getByText(/Explore my engineering profile through an interactive workspace/)).toBeAttached();
-      await expect(page.locator('.qe__mode')).toContainText('not an AI model');
-    } else {
-      await expect(page.getByText(/Explore my engineering profile through an interactive workspace/)).toBeVisible();
-      await expect(page.locator('.qe__how')).toContainText('not an AI chatbot');
-    }
+    // what it answers from, said once, on one line; no long "how this works" note
+    await expect(page.locator('.qe__mode')).toHaveText('Answers from this portfolio · no AI model');
+    expect((await page.locator('.qe__mode').boundingBox())!.height).toBeLessThan(24);
+    await expect(page.locator('.qe__how')).toHaveCount(0);
+    // the full description on wide screens; phones keep the page to one screen
+    if (isMobile(page)) await expect(page.getByText(/Explore my engineering profile through an interactive workspace/)).toBeAttached();
+    else await expect(page.getByText(/Explore my engineering profile through an interactive workspace/)).toBeVisible();
     await page.reload();
     expect((await page.request.get('./query-engineer/')).status()).toBe(200);
     // without the trailing slash, the host redirects to the folder
@@ -49,6 +47,26 @@ test.describe('Query the Engineer', () => {
     expect(m.page).toBeLessThanOrEqual(0);
     expect(m.log).toBeGreaterThan(100);
     expect(m.formInView).toBe(true);
+  });
+
+  test('the console: the title compacts once a conversation starts, and the readout counts', async ({ page }) => {
+    await page.goto('./query-engineer/');
+    const title = page.locator('.qe__title');
+    const big = (await title.boundingBox())!.height;
+    await page.locator('[data-qe-welcome] [data-qe-ask]').first().click();
+    await expect(page.locator('.qe')).toHaveClass(/has-talk/);
+    await expect(page.locator('.qe-msg--a').last().locator('.qe-ans__title')).toHaveText('Experience · Tata Technologies');
+    await expect.poll(async () => (await title.boundingBox())!.height).toBeLessThan(big * 0.7);
+    if (!isMobile(page)) {
+      await expect(page.locator('.qe__core svg')).toBeVisible();
+      await expect(page.locator('[data-qe-count]')).toHaveText('01');
+      await expect(page.locator('[data-qe-state]')).toHaveText('Ready');
+    } else {
+      await expect(page.locator('.qe__core')).toBeHidden();
+    }
+    await page.locator('[data-qe-clear]').click();
+    await expect(page.locator('.qe')).not.toHaveClass(/has-talk/);
+    await expect(page.locator('.qe__lead')).toBeVisible();
   });
 
   test('suggested questions in the conversation answer from the portfolio', async ({ page }) => {
@@ -108,6 +126,8 @@ test.describe('Query the Engineer', () => {
   test('the homepage invitation and the navigation open it; it returns to the portfolio', async ({ page }) => {
     await page.goto('./#query');
     await expect(page.locator('#query h2')).toHaveText('Want to explore my engineering mindset?');
+    await expect(page.locator('.qpromo__note')).toHaveText('Answers from this portfolio · no AI model');
+    expect((await page.locator('.qpromo__note').boundingBox())!.height).toBeLessThan(24);
     await page.getByRole('link', { name: /Explore Query the Engineer/ }).click();
     await expect(page).toHaveURL(/query-engineer\/$/);
     await page.getByRole('link', { name: 'Return to portfolio' }).click();
@@ -146,7 +166,8 @@ test.describe('Query the Engineer', () => {
     test(`no serious accessibility violations after a conversation (${theme})`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem('df-theme', t), theme);
       await page.goto('./query-engineer/?q=' + encodeURIComponent('How can I contact you?'));
-      await expect(page.locator('.qe-msg--a')).toHaveCount(2);
+      await expect(page.locator('.qe-msg--a')).toHaveCount(1);
+      await expect(page.locator('.qe-msg--a .qe-ans')).toHaveCount(1);
       await page.waitForTimeout(500);
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       const serious = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

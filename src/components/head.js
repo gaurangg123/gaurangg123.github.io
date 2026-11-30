@@ -14,7 +14,7 @@ ${legacy ? `  var m = location.hash.match(/^#\\/trk-0([1-5])$/);
 ` : ''}  r.className += ' js';
   var t = 'dark';
   try {
-    if (localStorage.getItem('df-motion') === 'off') r.className += ' motion-off';
+    localStorage.removeItem('df-motion');   // the old "Pause motion" setting, now retired
     if (localStorage.getItem('df-theme') === 'light') t = 'light';
   } catch (e) {}
   r.setAttribute('data-theme', t);

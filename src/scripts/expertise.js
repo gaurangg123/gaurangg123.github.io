@@ -1,5 +1,5 @@
 /* ---------- disciplines: each illustration moves while its plate is on screen (or
-   hovered), and stops otherwise, under reduced motion and "Pause motion" ---------- */
+   hovered), and stops otherwise, under reduced motion ---------- */
 // @ts-check
 (function () {
   'use strict';

@@ -1,6 +1,6 @@
 /* ---------- motion ----------
-   Everything that moves is gated twice: by the visitor's reduced-motion setting,
-   and by the hero's "Pause motion" control (html.motion-off). Continuous loops run
+   Everything that moves is gated by the visitor's reduced-motion setting (the old
+   html.motion-off guard stays harmless: nothing sets it now). Continuous loops run
    only while their section is on screen (.is-visible, set by src/scripts/reveal.js). */
 
 /* sections settle in the first time they are scrolled to (only below the first screen) */

@@ -47,12 +47,12 @@ const TITLES = { ...EXPERIMENT_TITLES };
 for (const p of CASES) TITLES[p.slug] = DEMOS[p.slug].title;
 
 /* ---------- bundles ---------- */
-const STYLES = ['tokens', 'base', 'navigation', 'hero', 'about', 'stepper', 'expertise', 'projects', 'experience',
+const STYLES = ['tokens', 'base', 'navigation', 'hero', 'about', 'stepper', 'expertise', 'projects', 'schematics', 'experience',
   'workflow', 'architecture', 'education', 'query', 'contact', 'footer', 'case-study', 'case-visuals', 'motion'];
-const SCRIPTS = ['core', 'theme', 'nav', 'motion-pref', 'hero-lattice', 'clock', 'reveal', 'stepper', 'expertise',
-  'projects', 'walkthrough-loader', 'explain', 'copy', 'back-link', 'legacy'];
+const SCRIPTS = ['core', 'theme', 'nav', 'hero-lattice', 'clock', 'reveal', 'stepper', 'expertise',
+  'projects', 'schematics', 'walkthrough-loader', 'explain', 'copy', 'back-link', 'legacy'];
 // the Query the Engineer page loads its own small bundle on top of the shared one
-const QUERY_SCRIPTS = ['query-engine', 'query-ui', 'net-field'];
+const QUERY_SCRIPTS = ['query-engine', 'query-ui'];
 
 const read = (f) => fs.readFileSync(f, 'utf8');
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);

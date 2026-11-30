@@ -24,6 +24,7 @@ const navigation = ({ page, base }) => {
   const queryHref = `${base}${site.queryPath}`;
   const here = (id) => (page === 'case' && id === 'projects' ? ' data-context' : '');
   return `<a class="skip" href="#main">Skip to content</a>
+<div class="glow" data-glow aria-hidden="true"><i class="glow__a"></i><i class="glow__b"></i><i class="glow__c"></i></div>
 
 <header class="rail" data-nav data-page="${page}">
   <a class="rail__mono" href="${root}" data-home-link>${logomark('rail-lm')}<span class="visually-hidden">DataForge, ${site.name}: home</span></a>

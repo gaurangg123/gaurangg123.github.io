@@ -14,6 +14,7 @@
   /* reading progress: the rail's line and the small-screen back-to-top ring */
   var fill = /** @type {HTMLElement|null} */ (railEl.querySelector('[data-progress]'));
   var toTop = /** @type {HTMLElement|null} */ (document.querySelector('[data-to-top]'));
+  var glow = /** @type {HTMLElement|null} */ (document.querySelector('[data-glow]'));
   var queued = false;
   var onScroll = function () {
     queued = false;
@@ -21,12 +22,20 @@
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var p = String(max > 0 ? Math.min(1, y / max) : 0);
     if (fill) fill.style.setProperty('--p', p);
+    if (glow) glow.style.setProperty('--p', p);
     if (toTop) { toTop.style.setProperty('--p', p); toTop.classList.toggle('is-on', y > window.innerHeight * 0.9); }
     DF.root.classList.toggle('is-scrolled', y > 8);
   };
   window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   onScroll();
+
+  /* the last screen holds Contact and the footer together: Contact leaves room for it */
+  var foot = /** @type {HTMLElement|null} */ (document.querySelector('.footer'));
+  if (foot && 'ResizeObserver' in window) {
+    var f = foot;
+    new ResizeObserver(function () { DF.root.style.setProperty('--foot-h', f.offsetHeight + 'px'); }).observe(f);
+  }
 
   /* small screens: the menu sheet */
   var btn = /** @type {HTMLButtonElement|null} */ (document.querySelector('[data-menu-btn]'));
@@ -107,6 +116,7 @@
   var setCurrent = function (id) {
     if (!id || id === current) return;
     current = id;
+    if (glow) glow.setAttribute('data-at', id);
     DF.each(links, function (a) { a.removeAttribute('aria-current'); });
     if (byId[id]) byId[id].forEach(function (a) { a.setAttribute('aria-current', 'location'); });
     moveInk();

@@ -84,11 +84,11 @@ src/
                 architecture.js · query.js (what the Query the Engineer assistant knows, assembled from the rest)
   components/   templates: head · navigation (rail + small-screen menu) · hero · about (+ ribbon) · expertise (+ motifs) ·
                 projects · experience · education · architecture · query (page + homepage invitation) · contact · footer ·
-                stepper · scenes · case-study · explain · illustrations · icons · ui
-  styles/       tokens · base · navigation · stepper · one file per section · query · case-visuals · motion
-  scripts/      core · theme · nav · motion-pref · hero-lattice · clock · reveal · stepper · expertise · projects ·
+                stepper · scenes · schematics (the animated project drawings) · case-study · explain · illustrations · icons · ui
+  styles/       tokens · base · navigation · stepper · one file per section · schematics · query · case-visuals · motion
+  scripts/      core · theme · nav · hero-lattice · clock · reveal · stepper · expertise · projects · schematics ·
                 walkthrough-loader · explain · copy · back-link · legacy
-                Query page bundle (assets/js/query.js): query-engine · query-ui · net-field
+                Query page bundle (assets/js/query.js): query-engine · query-ui
 tools/          build.js · serve.js · render-assets.js · package-assets.js · art/ (cover and diagram drawings)
 assets/         css/ js/ (generated) · fonts/ · hero/ · data-engineering/ · ai-ml/ · automation/ · analytics/ ·
                 projects/ · diagrams/ · backgrounds/ · icons/ · profile/ · walkthroughs/ (illustrative player)
@@ -132,7 +132,15 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 - The rail and the small-screen menu list `sections` from `src/data/site.js` (id, label, icon). `tools/build.js` assembles the homepage in the same order.
 - On screens 1024px and wider, the rail is fixed to the right edge. `.container` keeps clear of it through `--rail-space`, so content never runs underneath.
 
+**Screens and colour:**
+- On desktop screens (1024px wide and 600px tall or more), scrolling settles at the start of a section when it stops near one (`scroll-snap-type: y proximity`), so long sections still scroll freely.
+- Short sections (Education, Architecture, the Query invitation) fill the screen with their content centred. Contact fills what the footer leaves, so the last screen shows both whole; `nav.js` measures the footer into `--foot-h`.
+- Three soft fields of colour (`.glow`, in `navigation.js` and `base.css`) drift as the page is read (`--p`) and change mood with the section on screen (`data-at`), in both themes. The page colour lives on `<html>`, so nothing on `<body>` paints over them.
+
+**Project schematics:** each project's card and case-study cover is an inline SVG line drawing from `src/components/schematics.js`, built from what the project page says it does. There are no screenshots, figures or scores. The drawings take the theme's colours and the card's tone, and move only while on screen and when motion is allowed (`src/scripts/schematics.js`). The old WebP covers in `assets/projects/` are used only for search engines' structured data.
+
 **Query the Engineer** (`/query-engineer/`) is a transparent, local assistant, not an AI chatbot. It has no model, no API and no network calls.
+- **The console:** a one-line bar (back, the console's name, "Answers from this portfolio · no AI model", Clear); the title, which shrinks to one line once a conversation starts; the transcript; and a command line. On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout of the visitor's own question count. A grid floor recedes beneath.
 - **Where answers come from:** `src/scripts/query-engine.js` matches a question against `src/data/query.js`, which the build assembles from the same data as the pages.
 - **Adding knowledge:** add it to the data. Add aliases for a project or organisation in `src/data/query.js`.
 - **Tests:** `qa/unit/query.test.js` checks that answers stay on topic, link only to places the data names, and decline what isn't documented.
@@ -158,7 +166,6 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 - The project gallery's filters are toggle buttons, and the result count is announced.
 - The wordmark, the floating button and the footer link return to the top without adding `#top` to the address; an old `#top` address is cleaned on load. Section and case-study fragments are kept, and Back returns to the section you left.
 - `prefers-reduced-motion` is honoured: still lattice, instant scrolling, no reveals, no loops.
-- The hero's **Pause motion** control stops every continuous animation and is remembered.
 - Continuous animations run only while on screen. The lattice pauses in background tabs and uses fewer nodes on low-power devices.
 - Walkthroughs never autoplay, and the site plays no audio.
 

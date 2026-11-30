@@ -9,6 +9,7 @@
   var kbEl = document.getElementById('qe-kb');
   var engine = /** @type {any} */ (window).DFQuery;
   if (!root || !kbEl || !engine) return;
+  var page = root;
   var kb = JSON.parse(kbEl.textContent || '{}');
   var base = root.getAttribute('data-base') || '../';
   var log = /** @type {HTMLElement} */ (root.querySelector('[data-qe-log]'));
@@ -20,6 +21,14 @@
   /** @type {Array<[string, boolean]>} questions asked while an answer is still arriving */
   var waiting = [];
   var recall = -1, busy = false;
+  var state = root.querySelector('[data-qe-state]');
+  var count = root.querySelector('[data-qe-count]');
+  /** the console's readout: busy or ready, and how many questions so far @param {boolean} on */
+  var thinking = function (on) {
+    page.classList.toggle('is-thinking', on);
+    if (state) state.textContent = on ? 'Scanning' : 'Ready';
+    if (count) count.textContent = String(asked.length).padStart(2, '0');
+  };
 
   /** @param {string} tag @param {string} [cls] @param {string} [text] */
   var el = function (tag, cls, text) {
@@ -91,6 +100,8 @@
     if (busy) { waiting.push([q, !!fromInput]); return; }
     busy = true;
     asked.push(q); recall = -1;
+    page.classList.add('has-talk');
+    thinking(true);
     var mine = el('div', 'qe-msg qe-msg--q');
     mine.appendChild(el('p', '', q));
     log.appendChild(mine);
@@ -98,7 +109,7 @@
     reply.appendChild(el('span', 'qe-msg__who', 'DF')).setAttribute('aria-hidden', 'true');
     var dots = el('span', 'qe-typing');
     dots.innerHTML = '<i></i><i></i><i></i>';
-    dots.appendChild(el('span', 'visually-hidden', 'Looking through the portfolio…'));
+    dots.appendChild(el('span', 'qe-typing__t', 'Scanning the portfolio…'));
     reply.appendChild(dots);
     log.appendChild(reply);
     var smooth = DF && DF.motionOn ? DF.motionOn() : !reduce.matches;
@@ -108,6 +119,7 @@
       reply.removeChild(dots);
       reply.appendChild(renderAnswer(engine.answer(q, kb)));
       busy = false;
+      thinking(false);
       mine.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
       if (fromInput) input.focus({ preventScroll: true });
       var next = waiting.shift();
@@ -140,6 +152,8 @@
   if (clear) clear.addEventListener('click', function () {
     DF.each(log.querySelectorAll('.qe-msg:not([data-qe-welcome])'), function (m) { m.remove(); });
     asked = []; recall = -1; waiting = [];
+    page.classList.remove('has-talk');
+    thinking(false);
     input.focus();
   });
 

@@ -6,7 +6,8 @@ const { NOT_PUBLIC } = require('../data/projects.js');
 const XP = require('./explain.js');
 const { ILL } = require('./illustrations.js');
 const { icon, tags } = require('./ui.js');
-const { CAT, TONE } = require('./projects.js');
+const { CAT, TONE, IDENTITY } = require('./projects.js');
+const { schematic } = require('./schematics.js');
 
 const ILLUSTRATION = { 'knowledge-portal': ILL.kp, 'business-sheet': ILL.sheet, 'contract-intelligence': ILL.contract, 'resume-matching': ILL.match, 'data-migration': ILL.pipe };
 const DEMO_NOTE = 'Illustrative walkthrough · sample data';
@@ -76,7 +77,7 @@ const caseStudy = ({ p, demo, prev, next, all }) => {
   ].join('\n');
 
   const navCard = (q, dir, rel) => q
-    ? `<a class="cs-next__card" href="../${q.slug}/" rel="${rel}"><span class="label">${dir}</span><span class="cs-next__title" data-vt="${q.slug}">${q.title}</span><span class="cs-next__desc">${q.summary}</span><img src="../../assets/projects/${q.slug}-800.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" /></a>`
+    ? `<a class="cs-next__card" href="../${q.slug}/" rel="${rel}"><span class="label">${dir}</span><span class="cs-next__title" data-vt="${q.slug}">${q.title}</span><span class="cs-next__desc">${q.summary}</span><span class="cs-next__art" data-tone="${IDENTITY[q.slug]}">${schematic(q.slug)}</span></a>`
     : `<a class="cs-next__card" href="../../#projects"><span class="label">${dir}</span><span class="cs-next__title">All missions</span><span class="cs-next__desc">Every project on one page, with filters.</span><span class="cs-next__all" aria-hidden="true">${all.length}</span></a>`;
 
   return `<main id="main">
@@ -90,9 +91,9 @@ const caseStudy = ({ p, demo, prev, next, all }) => {
           <p class="cs-head__lede">${p.lede}</p>
           <ul class="px__cats" aria-label="Categories">${p.categories.map((c) => `<li data-tone="${TONE[c]}">${CAT[c]}</li>`).join('')}</ul>
         </div>
-        <figure class="cs-head__cover">
-          <img src="../../assets/projects/${p.slug}-1600.webp" srcset="../../assets/projects/${p.slug}-800.webp 800w, ../../assets/projects/${p.slug}-1600.webp 1600w" sizes="(min-width: 1100px) 560px, calc(100vw - 32px)" width="1600" height="1000" alt="" fetchpriority="high" decoding="async" />
-          <figcaption class="figure-note">Original illustration · not a screenshot</figcaption>
+        <figure class="cs-head__cover" data-tone="${IDENTITY[p.slug]}">
+          <div class="cs-head__art">${schematic(p.slug)}</div>
+          <figcaption class="figure-note">A schematic of how it works · not a screenshot</figcaption>
         </figure>
       </div>
       <div class="container">

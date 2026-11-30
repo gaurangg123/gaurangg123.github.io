@@ -254,15 +254,26 @@ test.describe('homepage', () => {
     }
   });
 
-  test('screens: short sections fill the screen, and Contact shares the last one with the footer', async ({ page }) => {
+  test('screens: short sections fit the screen, and Contact shares the last one with the footer', async ({ page }) => {
     test.skip(isMobile(page), 'the framing is for desktop screens');
-    for (const [w, h] of [[1920, 1080], [1920, 950], [1440, 900], [1366, 768], [1280, 720]]) {
+    for (const [w, h] of [[1920, 1080], [1920, 908], [1536, 730], [1440, 900], [1366, 657], [1280, 720]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('./');
-      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toContain('y');
+      // no scroll snapping: it pulled the page back while scrolling the long sections
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none');
       for (const id of ['education', 'architecture', 'query']) {
         expect((await page.locator('#' + id).boundingBox())!.height, `${id} at ${w}×${h}`).toBeGreaterThanOrEqual(h - 1);
+        expect((await page.locator('#' + id).boundingBox())!.height, `${id} fits at ${w}×${h}`).toBeLessThanOrEqual(h + 1);
       }
+      // every architecture stage fits too, and opening one doesn't change the section's height
+      const arch = page.locator('#architecture');
+      const nodes = arch.locator('.stepper__node');
+      const heights = new Set<number>();
+      for (let i = 0; i < await nodes.count(); i++) {
+        await nodes.nth(i).click();
+        heights.add(Math.round((await arch.boundingBox())!.height));
+      }
+      expect([...heights], `architecture at ${w}×${h}`).toEqual([h]);
       await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }));
       await expect.poll(() => page.evaluate(() => {
         const c = document.getElementById('contact')!.getBoundingClientRect();
@@ -270,6 +281,41 @@ test.describe('homepage', () => {
         return c.top >= -1 && f.bottom <= innerHeight + 1;
       }), `the last screen at ${w}×${h}`).toBe(true);
     }
+  });
+
+  test('wheel scrolling never pulls the page back', async ({ page }) => {
+    test.skip(isMobile(page), 'wheel scrolling');
+    await page.setViewportSize({ width: 1920, height: 908 });
+    await page.goto('./');
+    await page.mouse.move(900, 450);
+    for (let k = 0; k < 8; k++) {
+      for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(40); }
+      await page.waitForTimeout(250);
+      const at = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(700);
+      expect(await page.evaluate(() => scrollY), 'the page moved by itself').toBeGreaterThanOrEqual(at);
+    }
+  });
+
+  test('arriving at a section from another page lands on it at once', async ({ page }) => {
+    await page.goto('./work/data-migration/');
+    await page.locator('.footer__nav a[href$="#architecture"]').click();
+    await page.waitForURL(/#architecture$/);
+    await page.waitForTimeout(250);
+    const top = await page.locator('#architecture').evaluate((e) => e.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThanOrEqual(isMobile(page) ? 24 : 2);
+  });
+
+  test('the theme switch is a smooth reveal, and leaves nothing behind', async ({ page }) => {
+    await page.goto('./');
+    if (isMobile(page)) await page.locator('[data-menu-btn]').click();
+    const btn = page.locator('[data-theme-toggle]:visible').first();
+    await btn.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).not.toHaveClass(/theme-switching|theme-fade/);
+    await btn.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).not.toHaveClass(/theme-switching|theme-fade/);
   });
 
   test('a mission opens its case study, and the case study links back', async ({ page }) => {
@@ -540,6 +586,8 @@ test.describe('case studies and errors', () => {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('.cs-sec')).toHaveCount(8);
       await expect(page.locator('.cs-head__cover svg.sk')).toBeVisible();
+      // the experience timeline's line belongs to the homepage only, not the explainers
+      for (const xp of await page.locator('.xp').all()) expect(await xp.evaluate((e) => getComputedStyle(e, '::before').content)).toBe('none');
       await expect(page.locator('a[rel="next"], a[rel="prev"]').first()).toBeVisible();
       await scrollThrough(page);
       await page.waitForLoadState('networkidle');

@@ -133,14 +133,18 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 - On screens 1024px and wider, the rail is fixed to the right edge. `.container` keeps clear of it through `--rail-space`, so content never runs underneath.
 
 **Screens and colour:**
-- On desktop screens (1024px wide and 600px tall or more), scrolling settles at the start of a section when it stops near one (`scroll-snap-type: y proximity`), so long sections still scroll freely.
-- Short sections (Education, Architecture, the Query invitation) fill the screen with their content centred. Contact fills what the footer leaves, so the last screen shows both whole; `nav.js` measures the footer into `--foot-h`.
+- There is no scroll snapping: it pulled the page back while scrolling through the long sections. A link lands its section at the top of the screen.
+- On desktop screens (1024px wide and 600px tall or more), short sections (the opening, Education, Architecture, the Query invitation) fit the screen with their content centred. Their spacing follows the screen's height, with a compact mode below 760px tall. Contact fills what the footer leaves, so the last screen shows both whole; `nav.js` measures the footer into `--foot-h`.
+- Architecture keeps every stage's detail in one shared area as tall as the tallest stage, so opening another stage never moves the page.
+- Smooth scrolling starts once the page has loaded (`html.is-loaded`): arriving at an address such as `#architecture` jumps straight there instead of gliding down the whole page.
+- The theme switch reveals the new theme in a circle from the button (a view transition); without view transitions the colours fade briefly; under reduced motion it is instant.
 - Three soft fields of colour (`.glow`, in `navigation.js` and `base.css`) drift as the page is read (`--p`) and change mood with the section on screen (`data-at`), in both themes. The page colour lives on `<html>`, so nothing on `<body>` paints over them.
 
 **Project schematics:** each project's card and case-study cover is an inline SVG line drawing from `src/components/schematics.js`, built from what the project page says it does. There are no screenshots, figures or scores. The drawings take the theme's colours and the card's tone, and move only while on screen and when motion is allowed (`src/scripts/schematics.js`). The old WebP covers in `assets/projects/` are used only for search engines' structured data.
 
 **Query the Engineer** (`/query-engineer/`) is a transparent, local assistant, not an AI chatbot. It has no model, no API and no network calls.
-- **The console:** a one-line bar (back, the console's name, "Answers from this portfolio · no AI model", Clear); the title, which shrinks to one line once a conversation starts; the transcript; and a command line. On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout of the visitor's own question count. A grid floor recedes beneath.
+- **The console:** a bar with the way back and Clear. Before the first question, only the title, one line and the command line, centred; no suggested questions. Once a conversation starts, the title shrinks to one line above the transcript. Answers keep to a readable width (720px). On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout of the visitor's own question count. A grid floor recedes beneath.
+- **Without JavaScript:** the eight common questions are still answered, pre-rendered (see below).
 - **Where answers come from:** `src/scripts/query-engine.js` matches a question against `src/data/query.js`, which the build assembles from the same data as the pages.
 - **Adding knowledge:** add it to the data. Add aliases for a project or organisation in `src/data/query.js`.
 - **Tests:** `qa/unit/query.test.js` checks that answers stay on topic, link only to places the data names, and decline what isn't documented.

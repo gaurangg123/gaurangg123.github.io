@@ -17,14 +17,14 @@ The checks below ran on the production build. It was served under `/portfolioweb
 | `npm run typecheck` (TypeScript 5.9, `strict`, `checkJs`) | **Pass**: 0 errors |
 | `npm run validate:html` (html-validate 9) | **Pass**: 0 errors on all 8 HTML pages |
 | `npm run test:unit` (`node:test`) | **Pass**: 22 / 22 |
-| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 122 passed, 0 failed, 5 skipped |
+| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 127 passed, 0 failed, 6 skipped |
 
-The five skips are by design:
+The six skips are by design:
 
 - The keyboard test and the rail-overlap test run on desktop only.
 - The menu test runs on mobile only.
 - The back/forward test uses the desktop rail.
-- The screen-framing test is for desktop screens.
+- The screen-framing and wheel-scrolling tests are for desktop screens.
 
 ## The requested checklist
 
@@ -38,10 +38,10 @@ The five skips are by design:
 | No unnecessary `#top` fragment | **Pass** | The address has no fragment after the mark, Home, back-to-top or the footer link; no link on any page points at `#top`; an old `#top` address is cleaned on load |
 | Query the Engineer opens a separate page | **Pass** | From the homepage invitation, the rail, the small-screen menu and the footer, each lands on `/query-engineer/` |
 | Query page refresh works | **Pass** | Reloaded; still answers |
-| Query page fits one screen | **Pass** | The page never scrolls at 1920×950, 1440×900, 1366×768, 1024×768, 390×844 or 360×640; only the conversation scrolls, and the command line stays on screen. There is no "Try asking" list. |
+| Query page fits one screen | **Pass** | The page never scrolls at 1920×908, 1440×900, 1366×657, 1024×700, 390×844 or 360×640; only the conversation scrolls, and the command line stays on screen. There are no suggestion lists. |
 | Query page direct URL works | **Pass** | `/query-engineer/` returns 200; `/query-engineer` redirects to it, as GitHub Pages does |
-| Suggested questions work | **Pass** | The suggestions inside the conversation add the question and a grounded answer (Snowflake, Tata Technologies) |
-| Question input works | **Pass** | A typed question gets an answer, the box clears, ↑ recalls it, follow-up chips ask the next one. Questions asked while an answer is still arriving are queued, not dropped (a bug the test found). |
+| Questions answer from the portfolio | **Pass** | Typed questions get grounded answers (Snowflake, Tata Technologies, contact); answers offer no follow-up suggestions |
+| Question input works | **Pass** | A typed question gets an answer, the box clears, and ↑ recalls it. Questions asked while an answer is still arriving are queued, not dropped (a bug the test found). |
 | Answers are grounded in portfolio content | **Pass** | Unit tests: every suggested question matches its topic; links come only from the data; nothing typed is echoed; unknown topics are declined ("Not in this portfolio"); no invented numbers |
 | Project links work | **Pass** | An answer's case-study link opens that case study |
 | Case studies work | **Pass** | All five load (200) with every section and next/previous links; direct URLs and section fragments work. "Back to projects" returns to the place on the homepage you came from, or to Projects when the case study was opened directly. |
@@ -57,10 +57,14 @@ The five skips are by design:
 | --- | --- |
 | Pause motion removed | **Pass**: there is no Pause motion button; an old saved pause is cleared and no longer stops motion |
 | Colour while scrolling | **Pass**: in both themes the colour layer is visible (nothing paints over it), follows the reading position, and takes the mood of the section on screen |
-| Sections as screens | **Pass**: on desktop, scrolling settles at section starts; Education, Architecture and the Query invitation fill the screen; Contact and the footer fit one screen at 1920×1080, 1920×950, 1440×900, 1366×768 and 1280×720 |
+| Sections as screens | **Pass**: no scroll snapping; Education, Architecture (every stage) and the Query invitation fit the screen exactly, and Contact and the footer share the last one, at 1920×1080, 1920×908, 1536×730, 1440×900, 1366×657 and 1280×720 |
 | Project schematics | **Pass**: seven drawings, one per project, with no project images left on the cards; they take the theme; they move only while on screen, and stay still under reduced motion; the case studies use them as covers |
-| Query console | **Pass**: the status reads "Answers from this portfolio · no AI model" on one line; there is no "How this works" note; the title shrinks once a conversation starts and returns after Clear; on desktop the core is shown and the readout counts questions |
+| Query console | **Pass**: no suggested questions, no follow-up suggestions, no status line and no "How this works" note; the bar keeps the way back and Clear; the title shrinks once a conversation starts and returns after Clear; on desktop the core is shown and the readout counts questions |
 | Homepage invitation note | **Pass**: one line, "Answers from this portfolio · no AI model" |
+| Wheel scrolling | **Pass**: at 1920×908 the page never moves by itself after scrolling stops (the earlier snapping pulled it back to the opening or a section start) |
+| Arriving at a section | **Pass**: from a case study, the footer's Architecture link lands the section at the top at once (it used to glide down the whole homepage) |
+| Theme switch | **Pass**: a circular reveal from the button; switching back and forth leaves no transition state behind |
+| Case-study explainers | **Pass**: no stray vertical line (the Experience timeline's line was leaking into them through a shared class name) |
 | Project filters | **Pass**: the gallery narrows to a category; the lab row hides when no experiment matches; the count is announced |
 | Gallery composition | **Pass**: three labelled groups (Featured project, More from Tata Technologies, The lab); the featured project shows all four facts; projects are numbered 01–07; the four company cards share one width, rows line up, and their buttons sit on one line; the rest scroll sideways on phones |
 | Disciplines | **Pass**: four plates in an even grid, with exactly the approved tool lists |

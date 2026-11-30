@@ -14,3 +14,7 @@
 .footer__social .icon-link .ico { width: 18px; height: 18px; }
 .footer__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--text-2); font-size: var(--fs-small); }
 .footer__top { padding: 0; border: 0; background: none; color: var(--text); font-weight: 500; font-size: var(--fs-small); }
+@media (min-width: 1024px) and (max-height: 760px) {
+  .footer { padding: 18px 0 12px; }
+  .footer__base { margin-top: 10px; padding-top: 10px; }
+}

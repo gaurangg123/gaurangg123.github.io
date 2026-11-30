@@ -17,6 +17,10 @@
     else if (mq.addListener) mq.addListener(fn);
   };
 
+  /* smooth in-page scrolling only after the arrival scroll (see base.css) */
+  var loaded = function () { requestAnimationFrame(function () { root.classList.add('is-loaded'); }); };
+  if (document.readyState === 'complete') loaded(); else window.addEventListener('load', loaded);
+
   /** the page URL without a fragment that only meant "the top" */
   var dropTopHash = function () {
     if (location.hash === '#top' && history.replaceState) history.replaceState(history.state, '', location.pathname + location.search);

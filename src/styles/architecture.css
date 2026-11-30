@@ -48,3 +48,23 @@
 .arch-links > span { display: flex; align-items: baseline; gap: 8px; }
 .arch-links .ico { width: 16px; height: 16px; flex: none; align-self: center; color: var(--tone-tx); }
 .arch-links b { color: var(--text); font-weight: 600; }
+
+/* desktop: the section fits one screen, so its spacing follows the screen's height */
+@media (min-width: 1024px) {
+  .arch .sec-head__title { font-size: clamp(2rem, min(1.3rem + 2.6vw, 7.4vh), 3.5rem); }
+  .arch .sec-head__lede { font-size: clamp(1rem, min(0.9rem + 0.5vw, 2.6vh), 1.25rem); }
+  .arch__frame { padding: clamp(14px, 2.6vh, 32px) clamp(16px, 2.6vw, 32px); }
+  .arch .stepper--journey.is-enhanced { --dot: clamp(42px, 6.4vh, 54px); }
+  .arch .stepper--journey.is-enhanced .stepper__dot { margin-bottom: clamp(6px, 1.4vh, 14px); }
+  .arch .stepper--journey.is-enhanced .stepper__panel { margin-top: clamp(12px, 2.6vh, 28px); }
+  .arch-panel { padding-top: clamp(12px, 2.2vh, 22px); }
+  .arch-panel__art .scene { max-width: min(260px, 26vh); }
+  .arch-panel__cols { margin-top: clamp(10px, 2vh, 18px); }
+}
+/* short desktop screens (a 1366×768 laptop, say): the stage names alone on the track,
+   and the detail area without its drawing, so the section still fits */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .arch .stepper--journey.is-enhanced .stepper__short { display: none; }
+  .arch-panel { grid-template-columns: minmax(0, 1fr); }
+  .arch-panel__art { display: none; }
+}

@@ -16,15 +16,14 @@ const link = (href, inner, base, cls = '') => {
 const goText = (href) => (/^work\//.test(href) ? 'Case study' : /^#/.test(href) ? 'On the homepage' : /^mailto:/.test(href) ? 'Write' : 'Open');
 
 /** an answer as HTML (the browser builds the same structure with DOM calls) */
-const renderAnswer = (a, base, { follow = true } = {}) => {
+const renderAnswer = (a, base) => {
   const blocks = a.blocks.map((b) => {
     if (b.type === 'p') return `<p>${esc(b.text)}</p>`;
     if (b.type === 'tags') return `<ul class="tags">${b.items.map((t) => `<li class="tag">${esc(t)}</li>`).join('')}</ul>`;
     return `<ul class="qe-ans__list">${b.items.map((i) => `<li>${i.label ? `<b>${esc(i.label)}</b> ` : ''}${esc(i.text)}${i.href ? ` ${link(i.href, `${goText(i.href)}${i.label ? `<span class="visually-hidden">: ${esc(i.label)}</span>` : ''}${icon('arrowRight', 'i-go')}`, base, 'qe-ans__go')}` : ''}</li>`).join('')}</ul>`;
   }).join('');
   const links = a.links.length ? `<ul class="qe-ans__links">${a.links.map((l) => `<li>${link(l.href, `${esc(l.text)}${icon('arrowUpRight', 'i-go')}`, base)}</li>`).join('')}</ul>` : '';
-  const next = follow && a.follow.length ? `<div class="qe-ans__next js-only"><span class="label">Ask next</span>${a.follow.map((q) => `<button class="qe-chip" type="button" data-qe-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : '';
-  return `<h3 class="qe-ans__title">${esc(a.title)}</h3>${blocks}${links}${next}`;
+  return `<h3 class="qe-ans__title">${esc(a.title)}</h3>${blocks}${links}`;
 };
 
 // the core: concentric instrument rings around the DataForge mark. Decorative; it turns
@@ -50,9 +49,6 @@ const core = () => `<svg class="qe-core__svg" viewBox="0 0 400 400" focusable="f
       <text class="qe-core__df" x="200" y="210" text-anchor="middle">DF</text>
     </svg>`;
 
-// the questions offered first: work, data, Snowflake, AI, approach, contact
-const FIRST = [0, 2, 3, 1, 4, 7];
-
 const queryPage = ({ kb, base }) => `<main id="main" class="qe" data-qe data-base="${base}">
   <div class="qe__floor" aria-hidden="true"></div>
   <template id="qe-arrow">${icon('arrowRight', 'i-go')}</template>
@@ -60,7 +56,6 @@ const queryPage = ({ kb, base }) => `<main id="main" class="qe" data-qe data-bas
     <header class="qe__bar">
       <a class="qe__back" href="${base}">${icon('arrowLeft')}<span class="qe__back-l">Return to portfolio</span><span class="qe__back-s" aria-hidden="true">Back</span></a>
       <p class="qe__brand" aria-hidden="true"><b>DF</b>//<span>Query console</span></p>
-      <p class="qe__mode"><span class="qe__status" aria-hidden="true"></span>Answers from this portfolio · no AI model</p>
       <button class="qe__clear js-only" type="button" data-qe-clear>Clear</button>
     </header>
 
@@ -70,22 +65,15 @@ const queryPage = ({ kb, base }) => `<main id="main" class="qe" data-qe data-bas
           <p class="qe__kicker"><span aria-hidden="true">&gt;_</span> Ask me about my work</p>
           <h1 class="qe__title" id="qe-title">Query <span class="qe__the">the</span> <span class="qe__eng">Engineer.</span></h1>
           <p class="qe__lead">Curious about what I build, how I think, or the technologies I work with?</p>
-          <p class="qe__desc">Explore my engineering profile through an interactive workspace. Discover my projects, technical skills, experience and approach to building intelligent systems.</p>
         </div>
 
         <section class="qe__chat js-only" aria-labelledby="qe-title">
           <div class="qe__log" data-qe-log role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
-            <div class="qe-msg qe-welcome" data-qe-welcome>
-              <p class="qe-welcome__h">Start with a question</p>
-              <ul class="qe-welcome__list">
-${FIRST.map((n, i) => `                <li><button class="qe-cmd" type="button" data-qe-ask="${esc(kb.suggestions[n])}"><span class="qe-cmd__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="qe-cmd__q">${esc(kb.suggestions[n])}</span>${icon('arrowRight', 'qe-cmd__go')}</button></li>`).join('\n')}
-              </ul>
-            </div>
           </div>
           <form class="qe__form" data-qe-form autocomplete="off">
             <span class="qe__prompt" aria-hidden="true">&gt;</span>
             <label class="visually-hidden" for="qe-input">Your question</label>
-            <input class="qe__input" id="qe-input" name="q" type="text" maxlength="200" placeholder="Ask about my work…" data-qe-input enterkeyhint="send" />
+            <input class="qe__input" id="qe-input" name="q" type="text" maxlength="200" placeholder="Ask about my projects, experience or skills…" data-short="Ask about my work…" data-qe-input enterkeyhint="send" />
             <button class="qe__send" type="submit" aria-label="Ask"><span aria-hidden="true">Ask</span><kbd aria-hidden="true">↵</kbd></button>
           </form>
           <p class="qe__hint">Enter to ask · ↑ for your last question · nothing you type is sent anywhere</p>
@@ -93,7 +81,7 @@ ${FIRST.map((n, i) => `                <li><button class="qe-cmd" type="button" 
 
         <section class="qe__faq nojs-only" aria-labelledby="qe-faq-title">
           <h2 class="label" id="qe-faq-title">Answers to common questions</h2>
-${kb.suggestions.map((q) => `          <details class="disclosure qe__faq-item"><summary>${esc(q)}</summary><article class="qe-ans">${renderAnswer(answer(q, kb), base, { follow: false })}</article></details>`).join('\n')}
+${kb.suggestions.map((q) => `          <details class="disclosure qe__faq-item"><summary>${esc(q)}</summary><article class="qe-ans">${renderAnswer(answer(q, kb), base)}</article></details>`).join('\n')}
         </section>
       </div>
 

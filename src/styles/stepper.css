@@ -54,11 +54,16 @@
   .stepper--journey.is-enhanced .stepper__dot .ico { width: 24px; height: 24px; }
   .stepper--journey.is-enhanced .stepper__short { max-width: 22ch; }
   .stepper--journey.is-enhanced .stepper__panel { grid-row: 2; grid-column: 1 / -1; margin-top: 28px; padding: 0; }
+  /* closed stages keep their place in the shared detail area (unseen, and out of the
+     accessibility tree), so the area is always as tall as the tallest stage and the
+     page doesn't move when another stage opens */
+  .stepper--journey.is-enhanced .stepper__panel[hidden] { display: block !important; visibility: hidden; }
   /* the track runs from the first node's centre to the last's and fills to the open stage */
   .stepper--journey.is-enhanced .stepper__track {
     display: block; position: absolute; z-index: 0; top: calc(var(--dot) / 2 - 1px); height: 2px;
     left: calc(50% / var(--n)); right: calc(50% / var(--n));
     background: repeating-linear-gradient(90deg, var(--border-2) 0 6px, transparent 6px 12px);
+    clip-path: inset(-8px 0);   /* the moving streak stays on the track, never past its ends */
   }
   .stepper__fill {
     position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden;

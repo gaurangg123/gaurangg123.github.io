@@ -6,7 +6,10 @@ html {
   background: var(--bg-0);
   transition: background-color var(--t-mid) ease;
 }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* smooth scrolling for links within the page, switched on once the page has loaded
+   (html.is-loaded, src/scripts/core.js): arriving at an address like #architecture
+   jumps straight there instead of gliding down the whole page */
+@media (prefers-reduced-motion: no-preference) { html.is-loaded { scroll-behavior: smooth; } }
 body {
   margin: 0; min-height: 100vh; overflow-x: clip;
   color: var(--text);
@@ -208,15 +211,16 @@ html.js .nojs-only { display: none !important; }
 .placeholder { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-style: normal; }
 .placeholder::before { content: "TBC"; padding: 2px 6px; border: 1px dashed var(--border-2); border-radius: 4px; font: 500 0.6875rem/1.2 var(--font-mono); letter-spacing: 0.08em; }
 
-/* ---------- screens: on a desktop, the page reads as a series of screens ----------
-   Scrolling settles at the start of a section when it ends near one (proximity, so long
-   sections still scroll freely). Short sections fill the screen with their content
-   centred, and Contact shares the last screen with the footer (--foot-h, measured by
-   src/scripts/nav.js), so the end of the page is seen whole. */
+/* ---------- screens: on a desktop, short sections fill the screen ----------
+   Education, Architecture and the Query invitation fill the screen with their content
+   centred, and their spacing shrinks on shorter screens so the whole section fits.
+   Contact shares the last screen with the footer (--foot-h, measured by
+   src/scripts/nav.js), so the end of the page is seen whole. There is no scroll
+   snapping: it pulled the page back while scrolling through the long sections. */
 @media (min-width: 1024px) and (min-height: 600px) {
-  html { scroll-snap-type: y proximity; scroll-padding-top: 0; }
-  main > section { scroll-snap-align: start; }
-  .screen { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; }
+  html { scroll-padding-top: 0; }
+  .screen { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding-block: clamp(28px, 6vh, 108px) clamp(24px, 5vh, 90px); }
   .screen > .container { width: auto; }
+  .screen .sec-head { margin-bottom: clamp(16px, 3.6vh, 36px); }
   .contact.screen { min-height: calc(100vh - var(--foot-h, 204px)); min-height: calc(100svh - var(--foot-h, 204px)); padding-block: clamp(24px, 5vh, 96px); }
 }

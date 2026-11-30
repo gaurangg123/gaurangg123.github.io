@@ -14,18 +14,16 @@ test.describe('Query the Engineer', () => {
     await expect(page).toHaveTitle(/Query the Engineer/);
     await expect(page.locator('h1')).toHaveText(/Query\s+the\s+Engineer\./);
     await expect(page.getByText('Curious about what I build, how I think, or the technologies I work with?')).toBeVisible();
-    // what it answers from, said once, on one line; no long "how this works" note
-    await expect(page.locator('.qe__mode')).toHaveText('Answers from this portfolio · no AI model');
-    expect((await page.locator('.qe__mode').boundingBox())!.height).toBeLessThan(24);
-    await expect(page.locator('.qe__how')).toHaveCount(0);
-    // the full description on wide screens; phones keep the page to one screen
-    if (isMobile(page)) await expect(page.getByText(/Explore my engineering profile through an interactive workspace/)).toBeAttached();
-    else await expect(page.getByText(/Explore my engineering profile through an interactive workspace/)).toBeVisible();
+    // a quiet start: the title, one line, the command line and Clear; no suggestions, no
+    // status line, no "how this works" note
+    await expect(page.locator('[data-qe-clear]')).toBeVisible();
+    await expect(page.locator('[data-qe-input]')).toBeVisible();
+    await expect(page.locator('.qe__mode, .qe__how, .qe__desc, [data-qe-welcome], [data-qe-ask]')).toHaveCount(0);
     await page.reload();
     expect((await page.request.get('./query-engineer/')).status()).toBe(200);
     // without the trailing slash, the host redirects to the folder
     expect((await page.request.get('./query-engineer', { maxRedirects: 2 })).status()).toBe(200);
-    await expect(page.locator('[data-qe-log] .qe-msg')).toHaveCount(1);
+    await expect(page.locator('[data-qe-log] .qe-msg')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -53,7 +51,8 @@ test.describe('Query the Engineer', () => {
     await page.goto('./query-engineer/');
     const title = page.locator('.qe__title');
     const big = (await title.boundingBox())!.height;
-    await page.locator('[data-qe-welcome] [data-qe-ask]').first().click();
+    await page.locator('[data-qe-input]').fill('Tell me about your experience at Tata Technologies.');
+    await page.locator('[data-qe-input]').press('Enter');
     await expect(page.locator('.qe')).toHaveClass(/has-talk/);
     await expect(page.locator('.qe-msg--a').last().locator('.qe-ans__title')).toHaveText('Experience · Tata Technologies');
     await expect.poll(async () => (await title.boundingBox())!.height).toBeLessThan(big * 0.7);
@@ -69,17 +68,18 @@ test.describe('Query the Engineer', () => {
     await expect(page.locator('.qe__lead')).toBeVisible();
   });
 
-  test('suggested questions in the conversation answer from the portfolio', async ({ page }) => {
+  test('questions answer from the portfolio', async ({ page }) => {
     await page.goto('./query-engineer/');
-    const chips = page.locator('[data-qe-welcome] [data-qe-ask]');
-    await chips.filter({ hasText: 'Snowflake' }).click();
+    const input = page.locator('[data-qe-input]');
+    await input.fill('What is your experience with Snowflake?');
+    await input.press('Enter');
     const answer = page.locator('.qe-msg--a').last();
     await expect(answer.locator('.qe-ans__title')).toHaveText('Experience with Snowflake');
     await expect(answer).toContainText('Enterprise Data Migration');
     await expect(answer).toContainText('Snowflake Ascent');
     await expect(answer.locator('a[href="../work/data-migration/"]').first()).toBeVisible();
-    await chips.filter({ hasText: 'Tata Technologies' }).click();
-    await expect(page.locator('.qe-msg--a').last().locator('.qe-ans__title')).toHaveText('Experience · Tata Technologies');
+    // answers offer no follow-up suggestions
+    await expect(page.locator('.qe-ans__next, .qe-chip, [data-qe-ask]')).toHaveCount(0);
     await page.locator('[data-qe-input]').fill('How can I contact you?');
     await page.locator('[data-qe-input]').press('Enter');
     const contact = page.locator('.qe-msg--a').last();
@@ -87,7 +87,7 @@ test.describe('Query the Engineer', () => {
     await expect(contact.locator('a[href*="drive.google.com"]')).toHaveAttribute('href', 'https://drive.google.com/file/d/1LbktI3_wzj6RZ04ig9SzPOV6p41pssqJ/view?usp=sharing');
   });
 
-  test('typed questions, history recall, follow-ups, and an honest "not documented"', async ({ page }) => {
+  test('typed questions, history recall, and an honest "not documented"', async ({ page }) => {
     await page.goto('./query-engineer/');
     const input = page.locator('[data-qe-input]');
     await input.fill('Tell me about Business Sheet');
@@ -97,9 +97,6 @@ test.describe('Query the Engineer', () => {
     await expect(input).toHaveValue('');
     await input.press('ArrowUp');
     await expect(input).toHaveValue('Tell me about Business Sheet');
-    // a follow-up chip asks the next question
-    await page.locator('.qe-msg--a').last().locator('.qe-chip').first().click();
-    await expect(page.locator('.qe-msg--q')).toHaveCount(2);
     // something the portfolio doesn't cover: it says so
     await input.fill('Do you know Kubernetes?');
     await input.press('Enter');
@@ -111,7 +108,7 @@ test.describe('Query the Engineer', () => {
     await expect(page.locator('.qe__log img')).toHaveCount(0);
     expect(await page.evaluate(() => (window as any).__x)).toBeUndefined();
     await page.locator('[data-qe-clear]').click();
-    await expect(page.locator('.qe-msg')).toHaveCount(1);
+    await expect(page.locator('.qe-msg')).toHaveCount(0);
   });
 
   test('answers link to the case studies, which open', async ({ page }) => {

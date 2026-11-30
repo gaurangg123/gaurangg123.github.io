@@ -19,7 +19,6 @@ const hero = () => `<section class="hero" id="home" aria-labelledby="hero-title"
       </ul>
     </div>
 
-    <p class="hero__kicker"><span>01</span><span aria-hidden="true"> // </span>Data · AI · Automation · Big Data Analytics</p>
     <h1 class="hero__title" id="hero-title">
       <span class="hero__name"><span>Gaurang</span> <span>Ashava.</span></span>
       <span class="hero__sub">${site.tagline}.</span>

@@ -34,15 +34,6 @@ a { color: var(--cyan); text-decoration-thickness: 1px; text-underline-offset: 0
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: var(--lh-head); letter-spacing: -0.02em; text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 
-/* ---------- the room: a faint engineering grid, lit from the top, drifting very slowly ---------- */
-body::before {
-  content: ""; position: fixed; inset: -64px 0 0; z-index: -1; pointer-events: none;
-  background:
-    linear-gradient(var(--hairline) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(90deg, var(--hairline) 1px, transparent 1px) 0 0 / 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse 120% 90% at 60% 0%, #000 30%, rgba(0, 0, 0, 0.35) 75%);
-  mask-image: radial-gradient(ellipse 120% 90% at 60% 0%, #000 30%, rgba(0, 0, 0, 0.35) 75%);
-}
 /* the colour of the page: three soft fields of light behind everything. They drift as the
    page is read (--p, set by src/scripts/nav.js) and change colour with the section on
    screen (data-at). Only transform and opacity change, so scrolling stays smooth. */
@@ -64,10 +55,6 @@ body::before {
 .glow[data-at="contact"] .glow__a { opacity: 0.9; } .glow[data-at="contact"] .glow__b { opacity: 1; } .glow[data-at="contact"] .glow__c { opacity: 0.3; }
 .page-query .glow { display: none; }
 @media (prefers-reduced-motion: reduce) { .glow i { transform: none !important; } }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) body::before { animation: grid-drift 40s linear infinite; }
-}
-@keyframes grid-drift { to { transform: translateY(64px); } }
 
 /* ---------- layout ---------- */
 /* the container keeps clear of the navigation rail on wide screens (--rail-space), and
@@ -101,14 +88,8 @@ body::before {
 
 main { position: relative; }
 
-/* a section's head: a large outlined chapter number behind it, the index and label in mono,
-   then the title, then a lede */
+/* a section's head: the index and label in mono, then the title, then a lede */
 .sec-head { position: relative; display: grid; gap: 14px; margin-bottom: var(--space-head); max-width: 50rem; }
-.sec-head__num {
-  position: absolute; z-index: -1; left: -0.06em; top: -0.42em; pointer-events: none; user-select: none;
-  font: 700 clamp(6rem, 4rem + 9vw, 12.5rem) / 1 var(--font-display); letter-spacing: -0.06em;
-  color: transparent; -webkit-text-stroke: 1px var(--border-2); opacity: 0.7;
-}
 .sec-head { isolation: isolate; }
 .sec-head--split { max-width: none; }
 @media (min-width: 1024px) {

@@ -14,7 +14,7 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 | --- | --- | --- |
 | Navigation | A horizontal bar across the top | A translucent rail fixed to the right edge, with a monogram, icon links with sliding names, a gliding ink on the current section, a reading-progress line, then Query the Engineer, the theme and the résumé. Phones get a floating button and a full-screen menu that opens as a circle from the button. |
 | Opening | Name and tagline over the lattice | An editorial composition: a studio masthead line; the name in two staggered lines; *Engineering Intelligence.* and *Data & AI Engineer.* |
-| Between sections | Stacked rectangles | Slanted bands with a blueprint grid; giant outlined chapter numbers behind each heading; a tilted ribbon of tools under the opening. On desktop, sections land as screens, and fields of colour shift as the page is read. |
+| Between sections | Stacked rectangles | Slanted bands; a tilted ribbon of tools under the opening. On desktop, short sections fill the screen, and soft fields of colour shift as the page is read. |
 | About | Photo and text side by side | The portrait set off-grid with a plate and an ID card; *Now* and *Studied* facts; one panel with the path so far beside how I approach the work |
 | Expertise | A tab list beside one stage | Four numbered plates in an even grid, each with its own animated illustration |
 | Projects | An index beside one showcase | Three labelled groups: the featured project (its schematic beside its headline and buttons, the four facts beneath), an even 2×2 grid of the other company projects, and the lab. Each card leads with an animated line-drawn schematic and an outlined project number. On phones the grids become swipeable rows. |
@@ -102,6 +102,22 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 | 45 | Keyboard: tabbing into a block that hadn't settled in yet focused content that was still invisible for a moment | A block shows at once when something inside it receives focus |
 | 46 | Query: Ask with nothing typed did nothing | It returns to the box, with a small nudge |
 | 47 | Without JavaScript, the opening's still image showed hard rectangular edges | Its edges fade out, on desktop and phones |
+
+## Owner review: keep it simple, and better on phones
+
+| # | Change |
+| --- | --- |
+| 48 | Section heads lose the giant outlined chapter numbers; the mono "02 // About" label stays |
+| 49 | The background grid is gone; only the soft colour fields remain behind the page |
+| 50 | The opening loses its "01 // Data · AI · …" line; on phones the status chips are hidden too, so it starts with the name |
+| 51 | About loses the Now / Studied card, which repeated Experience and Education |
+| 52 | Disciplines lose the outlined plate numbers, the D-0x codes and the bullet lists (they restated the paragraph above them); the illustration now spans the plate |
+| 53 | Projects and case studies lose the M-0x / X-0x codes, which repeated the card numbers |
+| 54 | The Query invitation loses its example questions, matching the Query page |
+| 55 | Contact gives the address once: the duplicate Send an email / Download Resume buttons and the Email channel are gone (LinkedIn, GitHub and the résumé remain) |
+| 56 | Query the Engineer on phones: a slim bar (back arrow, a turning ring beside "Query console", Clear, all clear of the menu button); the instrument core, smaller, above a centred title and the command line; once a conversation starts the core steps aside and the transcript fills the screen. The command line sits above the on-screen keyboard. |
+
+Phone homepage: 17,800px → 16,800px.
 
 ## Automated layout checks (final run)
 

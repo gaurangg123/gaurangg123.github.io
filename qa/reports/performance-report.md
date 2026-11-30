@@ -10,12 +10,12 @@
 
 | Page | Form factor | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage | Mobile | **91** | **100** | **100** | **100** | 1.4 s | 2.0 s | 350 ms | 0 |
-| Homepage | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.5 s | 5 ms | 0 |
+| Homepage | Mobile | **92** | **100** | **100** | **100** | 1.4 s | 2.0 s | 310 ms | 0 |
+| Homepage | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.5 s | 0 ms | 0 |
 | Query the Engineer | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 30 ms | 0 |
 | Query the Engineer | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
-| Knowledge Portal case study | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 100 ms | 0 |
-| Knowledge Portal case study | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
+| Business Sheet case study | Mobile | **99** | **100** | **100** | **100** | 1.4 s | 1.8 s | 0 ms | 0 |
+| Business Sheet case study | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
 
 The Query page's first run scored 89 (mobile) and 95 (desktop) for accessibility, and 91 for SEO. That run found three issues:
 

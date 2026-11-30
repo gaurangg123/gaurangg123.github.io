@@ -49,7 +49,6 @@
 .px__body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: clamp(16px, 2vw, 24px); }
 .px__head { display: grid; gap: 8px; }
 .px__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 500 0.75rem / 1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
-.px__code { color: var(--tone-tx); }
 .px__live { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; color: var(--green); }
 .px__title { font: 700 clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem) / 1.1 var(--font-display); letter-spacing: -0.025em; width: fit-content; }
 .px__title a { color: var(--text); text-decoration: none; background: linear-gradient(var(--tone), var(--tone)) 0 100% / 0 2px no-repeat; transition: background-size var(--t-mid) var(--ease-out); }

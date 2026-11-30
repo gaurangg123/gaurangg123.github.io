@@ -1,9 +1,7 @@
 // 02 · The engineer behind the systems — an asymmetric editorial introduction: the portrait
-// set off-grid, the story beside it, where I am now and where I studied; then one panel
-// with the path so far beside how I approach the work. Every line comes from the verified
-// profile (src/data/*).
+// set off-grid, the story beside it; then one panel with the path so far beside how I
+// approach the work. Every line comes from the verified profile (src/data/*).
 const site = require('../data/site.js');
-const edu = require('../data/education.js');
 const profile = require('../data/profile.js');
 const workflow = require('../data/workflow.js');
 const domains = require('../data/domains.js');
@@ -42,10 +40,6 @@ const about = () => `<section class="section about" id="about" aria-labelledby="
         <p class="about__lead" data-reveal>I’m ${site.firstName}, ${site.role} at ${site.company} in Pune. I joined in October 2025 after a B.Tech in Computer Science Engineering with a specialization in Big Data Analytics.</p>
         <p data-reveal>My path runs from software, to data, to AI: front-end work on live web projects, SQL analysis and reporting in a data-analytics internship, and now data engineering and applied AI on enterprise applications.</p>
         <blockquote class="about__quote" data-reveal><p>${profile.philosophy}</p></blockquote>
-        <dl class="about__facts" data-reveal>
-          <div><dt>Now</dt><dd><b>${site.role}</b><span>${site.company} · since Oct 2025</span></dd></div>
-          <div><dt>Studied</dt><dd><b>B.Tech, Computer Science Engineering</b><span>${esc(edu.degree.school)} · ${edu.degree.specialization}</span></dd></div>
-        </dl>
       </div>
     </div>
 

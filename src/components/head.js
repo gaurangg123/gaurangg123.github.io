@@ -37,7 +37,7 @@ const head = ({ base, title, description, url = '', ogType = 'website', ogTitle,
 <html lang="en-IN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>${title}</title>
 <meta name="description" content="${description}" />
 <meta name="author" content="${site.name}" />

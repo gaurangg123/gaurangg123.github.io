@@ -73,7 +73,7 @@ const card = (p, i) => {
           ${href ? `<a class="px__media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>` : `<div class="px__media">${media}</div>`}
           <div class="px__body">
             <div class="px__head">
-            <p class="px__meta"><span class="px__code">${p.code}</span><span>${p.type}</span><span aria-hidden="true">·</span><span>${p.kicker}</span>${p.status ? `<span class="px__live"><span class="dot"></span>${p.status[1]}</span>` : ''}</p>
+            <p class="px__meta"><span>${p.type}</span><span aria-hidden="true">·</span><span>${p.kicker}</span>${p.status ? `<span class="px__live"><span class="dot"></span>${p.status[1]}</span>` : ''}</p>
             <h3 class="px__title" id="m-${p.slug}"${isCase ? ` data-vt="${p.slug}"` : ''}>${isCase ? `<a href="${href}">${p.title}</a>` : p.title}</h3>
             <p class="px__summary">${p.summary}</p>
             </div>

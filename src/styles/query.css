@@ -4,7 +4,7 @@
    command line); an instrument core on the right that turns faster while an answer is
    looked up. A grid floor recedes under it all. Only the transcript scrolls. */
 .page-query { height: 100vh; height: 100dvh; overflow: hidden; }
-.qe { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-block: clamp(14px, 2.6vh, 28px) clamp(12px, 2.4vh, 24px); overflow: hidden; }
+.qe { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100vh; height: var(--qe-h, 100dvh); padding-block: clamp(14px, 2.6vh, 28px) clamp(12px, 2.4vh, 24px); overflow: hidden; }
 .qe::before {
   content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
   background:
@@ -32,18 +32,25 @@
 }
 @keyframes qe-floor { from { transform: rotateX(64deg) translateY(0); } to { transform: rotateX(64deg) translateY(48px); } }
 
-.qe__frame { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(10px, 2vh, 22px); }
+.qe__frame { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: clamp(10px, 2vh, 22px); }
 
 /* the bar: one line */
 .qe__bar { display: flex; align-items: center; gap: 10px 18px; min-height: 44px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 .qe__back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--text-2); font-weight: 600; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; }
-.qe__back-s { display: none; }
-@media (max-width: 479.98px) { .qe__back-s { display: inline; } }
 .qe__back .ico { width: 18px; height: 18px; transition: transform var(--t-fast) var(--ease-out); }
 @media (hover: hover) { .qe__back:hover { color: var(--text); } .qe__back:hover .ico { transform: translateX(-3px); } }
 .qe__brand { padding-left: 18px; border-left: 1px solid var(--border-2); color: var(--text-2); font: 500 var(--fs-label) / 1 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; white-space: nowrap; }
+.qe__brand { display: inline-flex; align-items: center; }
 .qe__brand b { color: var(--cyan); font-weight: 600; }
-.qe__brand span { margin-left: 4px; color: var(--text); }
+/* a small ring beside the name: it turns, and faster while an answer is looked up */
+.qe__mini { width: 14px; height: 14px; margin-right: 10px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--cyan) 30%, transparent); border-top-color: var(--cyan); border-right-color: var(--violet); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .qe__mini { animation: qe-turn 2.4s linear infinite; }
+  html:not(.motion-off) .is-thinking .qe__mini { animation-duration: 0.6s; }
+}
+.qe__brand span:last-child { margin-left: 4px; color: var(--text); }
+.qe__bar > * { min-width: 0; }
+.qe__brand { overflow: hidden; }
 .qe__clear { margin-left: auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: 6px; background: transparent; color: var(--text-2); font: 600 0.75rem / 1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; transition: color var(--t-fast) ease, border-color var(--t-fast) ease; }
 @media (hover: hover) { .qe__clear:hover { color: var(--text); border-color: var(--cyan); } }
 
@@ -220,31 +227,46 @@
 .qpromo__a-title { margin-bottom: 8px; font: 600 1rem / 1.25 var(--font-display); }
 .qpromo__bubble--a ul { list-style: none; display: grid; gap: 6px; color: var(--text-2); font-size: 0.875rem; }
 .qpromo__bubble--a b { color: var(--text); font-weight: 600; }
-.qpromo__chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-.qpromo__chips li { padding: 6px 12px; border: 1px solid var(--accent-line); border-radius: var(--r-pill); background: var(--accent-tint); color: var(--text); font-size: 0.8125rem; }
 
-/* phones and tablets: a compact title, and the command line at the foot of the screen
-   once a conversation starts */
+/* phones and tablets: a slim bar (the way back, the console's name with its ring, Clear;
+   the menu button sits at its right end). Before the first question: the core, smaller,
+   above a centred title and the command line. Once a conversation starts the core steps
+   aside, the transcript takes the screen and the command line stays at its foot, above
+   the on-screen keyboard (--qe-h, from src/scripts/query-ui.js). */
 @media (max-width: 1023.98px) {
-  .qe { padding-top: calc(76px + env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-  .qe__bar { gap: 12px; padding-bottom: 8px; }
-  .qe__brand { display: none; }
-  .qe__back { min-height: 36px; font-size: 0.875rem; }
-  .qe__clear { margin-left: auto; min-height: 34px; }
+  .page-query .masthead { display: none; }
+  .qe { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .qe__bar { min-height: 52px; gap: 12px; padding: 0 62px 10px 0; }
+  .qe__back { justify-content: center; min-width: 44px; min-height: 44px; margin-left: -10px; }
+  .qe__back .ico { width: 20px; height: 20px; }
+  .qe__back-l { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .qe__brand { padding-left: 12px; }
+  .qe__brand b, .qe__sep { display: none; }
+  .qe__brand span:last-child { margin-left: 0; }
+  .qe__clear { margin-left: auto; min-height: 36px; }
   .qe__kicker { display: none; }
   .qe__title { font-size: clamp(1.875rem, 1.2rem + 3.6vw, 2.75rem); }
-  .qe__lead { font-size: 1rem; max-width: none; }
+  .qe__lead { font-size: 1rem; max-width: 34ch; }
   .has-talk .qe__title { font-size: 1.375rem; }
   .qe__floor { height: 34vh; }
+  /* the core, small, first */
+  .qe__core { display: grid; order: -1; justify-items: center; }
+  .qe-core__svg { width: min(46vw, 34vh, 220px); height: auto; overflow: visible; }
+  .qe__readout { display: none; }
+  .has-talk .qe__core { display: none; }
+  .js .qe:not(.has-talk) .qe__stage { grid-template-rows: auto auto; align-content: center; gap: clamp(14px, 3vh, 28px); }
+  .js .qe:not(.has-talk) .qe__intro { justify-items: center; text-align: center; }
+  .js .qe:not(.has-talk) .qe__console { justify-self: center; }
+  .qe__form { padding: 6px 6px 6px 14px; }
+  .qe__send { min-height: 46px; }
 }
 @media (max-width: 479.98px) {
-  .qe__back-l { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .qe__send { padding: 0 12px; }
+  .qe__send { padding: 0 14px; }
   .qe__send span { display: none; }
   .qe__hint { display: none; }
   .qe-msg--a { grid-template-columns: minmax(0, 1fr); }
   .qe-msg__who { display: none; }
-  .qe-ans { padding: 14px 14px; }
+  .qe-ans { padding: 14px; }
 }
 /* very short screens (a phone on its side): let the page scroll rather than squeeze */
 @media (max-height: 520px) {

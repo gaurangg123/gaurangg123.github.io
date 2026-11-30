@@ -91,6 +91,18 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 | 39 | The theme change wasn't smooth | The new theme spreads in a circle from the button; elsewhere a short fade; instant under reduced motion |
 | 40 | Query the Engineer: too much text and too wide; remove the suggestions; just Clear | No suggested or follow-up questions, no status line and no description. The bar holds the way back and Clear. Before the first question, the title, one line and the command line sit centred. Answers keep to 720px; on phones they use the full width. |
 
+## Full-site audit: fourth round
+
+| # | Finding | Change |
+| --- | --- | --- |
+| 41 | Case studies: the mission log kept "Repository and demo" lit when back at the top, and a short entry (The problem, Technologies) lit the next one when clicked | The current section is the last whose top has passed a third of the screen; above the first it's the first, at the end of the page the last; a clicked entry stays lit until the visitor scrolls by hand |
+| 42 | Knowledge Portal: the line to the selected capability ran across its label | The selected card has a solid face under its tint, so the line stays behind it |
+| 43 | The 404 page left a strip of page below the footer on large screens | The page stretches so the footer meets the bottom of the screen |
+| 44 | Dark theme: the PDF and DOC badges in the Knowledge Portal preview failed contrast; the XLS badge in its walkthrough too | White type on the badges in both themes, and a deeper green for XLS |
+| 45 | Keyboard: tabbing into a block that hadn't settled in yet focused content that was still invisible for a moment | A block shows at once when something inside it receives focus |
+| 46 | Query: Ask with nothing typed did nothing | It returns to the box, with a small nudge |
+| 47 | Without JavaScript, the opening's still image showed hard rectangular edges | Its edges fade out, on desktop and phones |
+
 ## Automated layout checks (final run)
 
 **9 / 9 viewports clean** (1920×1080 down to 360×800). The checks found no horizontal overflow, nothing past the edge (the intentional sideways rows excepted), no clipped controls, no broken images, no targets under 24px and no console errors. Details are in `qa/screenshots/layout-checks.json`.

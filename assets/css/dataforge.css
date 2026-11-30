@@ -486,7 +486,11 @@ html.js .nojs-only { display: none !important; }
 .hero__art { position: absolute; inset: 0; z-index: -2; }
 .hero__canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
 .hero__canvas.is-ready { opacity: 1; }
-html:not(.js) .hero__art { background: url("../hero/lattice-poster.webp") 72% 50% / auto 92% no-repeat; }
+html:not(.js) .hero__art {
+  background: url("../hero/lattice-poster.webp") 72% 50% / auto 92% no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 42% 58% at 72% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 42% 58% at 72% 50%, #000 62%, transparent 100%);
+}
 .hero__scrim {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -532,7 +536,7 @@ html:not(.js) .hero__art { background: url("../hero/lattice-poster.webp") 72% 50
 @media (max-width: 1023.98px) {
   .hero { align-items: start; min-height: 0; padding-top: calc(64px + clamp(120px, 32vw, 300px)); padding-bottom: 40px; }
   .hero__scrim { background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-0) 30%, transparent) calc(64px + clamp(80px, 22vw, 220px)), color-mix(in srgb, var(--bg-0) 88%, transparent) calc(64px + clamp(150px, 38vw, 330px)), var(--bg-0) 100%); }
-  html:not(.js) .hero__art { background-position: 70% 0; background-size: auto 46%; }
+  html:not(.js) .hero__art { background-position: 70% 0; background-size: auto 46%; -webkit-mask-image: radial-gradient(ellipse 62% 25% at 70% 22%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 62% 25% at 70% 22%, #000 60%, transparent 100%); }
   .hero__studio { margin-bottom: 20px; }
   .hero__scroll { display: none; }
 }
@@ -1338,6 +1342,8 @@ html:not(.js) .hero__art { background: url("../hero/lattice-poster.webp") 72% 50
 }
 @media (prefers-reduced-motion: no-preference) { html:not(.motion-off) .qe__form:focus-within { animation: qe-spin 4s linear infinite; } }
 @keyframes qe-spin { to { --qe-a: 360deg; } }
+@media (prefers-reduced-motion: no-preference) { html:not(.motion-off) .qe__form.is-empty { animation: qe-nudge 420ms var(--ease-out); } }
+@keyframes qe-nudge { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 .qe__prompt { color: var(--cyan); font: 700 1.125rem / 1 var(--font-mono); }
 .qe__input { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--text); font: 500 1rem / 1.3 var(--font-mono); }
 .qe__input::placeholder { color: var(--text-2); opacity: 1; }
@@ -1606,6 +1612,8 @@ html:not(.js) .hero__art { background: url("../hero/lattice-poster.webp") 72% 50
 .nf .t-k { color: var(--cyan); }
 .nf .t-warn { color: var(--amber); }
 .nf .t-dim { color: var(--text-2); }
+.page-404 { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.page-404 > main { flex: 1 0 auto; display: grid; align-content: center; }
 /* ===== case-visuals.css ===== */
 .status-dot { display: inline-flex; align-items: flex-start; gap: 8px; }
 .status-dot::before { content: ""; width: 8px; height: 8px; margin-top: calc(0.75em - 4px); border-radius: 50%; background: var(--accent); flex: none; }
@@ -1680,10 +1688,10 @@ html:not(.js) .demo-preview__frame .ill { border-bottom: 0; border-radius: inher
 .kp__results li:first-child { background: var(--surface-2); }
 .kp__results b { display: block; font-weight: 600; }
 .kp__results small { display: block; color: var(--text-2); font-size: 0.9em; }
-.file { display: inline-grid; place-items: center; width: 2.6em; height: 3.1em; flex: none; border-radius: 0.35em; font: 600 0.72em/1 var(--font-mono); color: var(--on-accent); }
+.file { display: inline-grid; place-items: center; width: 2.6em; height: 3.1em; flex: none; border-radius: 0.35em; font: 600 0.72em/1 var(--font-mono); color: #FFFFFF; }
 .file--pdf { background: var(--file-pdf); }
 .file--doc { background: var(--info-fill); }
-.file--xls { background: var(--ok-fill); }
+.file--xls { background: #047857; }
 .kp__chat { display: flex; flex-direction: column; gap: 0.75em; padding: 1.2em; border-left: 1px solid var(--line); background: var(--bg); }
 .kp__chat-h { font-weight: 600; display: flex; align-items: center; gap: 0.5em; }
 .kp__chat-h i { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--accent-fill); }
@@ -1817,7 +1825,7 @@ html:not(.js) .demo-preview__frame .ill { border-bottom: 0; border-radius: inher
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 .map__cap svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.map__cap[aria-selected="true"] { border-color: var(--accent); background: var(--mark-pink); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.map__cap[aria-selected="true"] { border-color: var(--accent); background: linear-gradient(var(--mark-pink), var(--mark-pink)), var(--surface); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
 @media (hover: hover) { .map__cap:not([aria-selected="true"]):hover { border-color: var(--line-2); } }
 .map__spokes { display: none; }
 @media (min-width: 900px) {
@@ -1848,7 +1856,7 @@ html:not(.js) .map__panel + .map__panel { border-top: 1px solid var(--line); }
 .pv__list li { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; background: var(--surface); }
 .pv__list b { display: block; font-weight: 600; }
 .pv__list small { display: block; color: var(--text-2); font-size: 0.8em; }
-.pv__file { display: inline-grid; place-items: center; flex: none; width: 26px; height: 32px; border-radius: 4px; color: var(--on-accent); font: 600 0.625rem/1 var(--font-mono); font-style: normal; }
+.pv__file { display: inline-grid; place-items: center; flex: none; width: 26px; height: 32px; border-radius: 4px; color: #FFFFFF; font: 600 0.625rem/1 var(--font-mono); font-style: normal; }
 .pv__file--pdf { background: var(--file-pdf); }
 .pv__file--doc { background: var(--info-fill); }
 .pv__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

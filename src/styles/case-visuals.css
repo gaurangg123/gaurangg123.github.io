@@ -81,10 +81,12 @@ html:not(.js) .demo-preview__frame .ill { border-bottom: 0; border-radius: inher
 .kp__results li:first-child { background: var(--surface-2); }
 .kp__results b { display: block; font-weight: 600; }
 .kp__results small { display: block; color: var(--text-2); font-size: 0.9em; }
-.file { display: inline-grid; place-items: center; width: 2.6em; height: 3.1em; flex: none; border-radius: 0.35em; font: 600 0.72em/1 var(--font-mono); color: var(--on-accent); }
+/* file badges keep white type on a saturated fill in both themes (the fills don't change
+   with the theme, so the theme's on-accent colour would fail contrast in the dark) */
+.file { display: inline-grid; place-items: center; width: 2.6em; height: 3.1em; flex: none; border-radius: 0.35em; font: 600 0.72em/1 var(--font-mono); color: #FFFFFF; }
 .file--pdf { background: var(--file-pdf); }
 .file--doc { background: var(--info-fill); }
-.file--xls { background: var(--ok-fill); }
+.file--xls { background: #047857; }
 .kp__chat { display: flex; flex-direction: column; gap: 0.75em; padding: 1.2em; border-left: 1px solid var(--line); background: var(--bg); }
 .kp__chat-h { font-weight: 600; display: flex; align-items: center; gap: 0.5em; }
 .kp__chat-h i { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--accent-fill); }
@@ -234,7 +236,7 @@ html:not(.js) .demo-preview__frame .ill { border-bottom: 0; border-radius: inher
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 .map__cap svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.map__cap[aria-selected="true"] { border-color: var(--accent); background: var(--mark-pink); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.map__cap[aria-selected="true"] { border-color: var(--accent); background: linear-gradient(var(--mark-pink), var(--mark-pink)), var(--surface); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
 @media (hover: hover) { .map__cap:not([aria-selected="true"]):hover { border-color: var(--line-2); } }
 .map__spokes { display: none; }
 @media (min-width: 900px) {
@@ -267,7 +269,7 @@ html:not(.js) .map__panel + .map__panel { border-top: 1px solid var(--line); }
 .pv__list li { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; background: var(--surface); }
 .pv__list b { display: block; font-weight: 600; }
 .pv__list small { display: block; color: var(--text-2); font-size: 0.8em; }
-.pv__file { display: inline-grid; place-items: center; flex: none; width: 26px; height: 32px; border-radius: 4px; color: var(--on-accent); font: 600 0.625rem/1 var(--font-mono); font-style: normal; }
+.pv__file { display: inline-grid; place-items: center; flex: none; width: 26px; height: 32px; border-radius: 4px; color: #FFFFFF; font: 600 0.625rem/1 var(--font-mono); font-style: normal; }
 .pv__file--pdf { background: var(--file-pdf); }
 .pv__file--doc { background: var(--info-fill); }
 .pv__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

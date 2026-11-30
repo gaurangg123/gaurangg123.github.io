@@ -10,7 +10,7 @@
   var triggers = document.querySelectorAll('[data-demo]');
   if (!triggers.length) return;
   var siteRoot = new URL('../../', (script && script.src) || location.href).href;
-  var DEMO_V = '17';
+  var DEMO_V = '18';
   /** @type {Promise<any>|null} */ var loading = null;
   /** @param {string} tag @param {Record<string, string>} attrs */
   var add = function (tag, attrs) {

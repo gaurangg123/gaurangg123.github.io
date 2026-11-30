@@ -134,6 +134,7 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 
 **Screens and colour:**
 - There is no scroll snapping: it pulled the page back while scrolling through the long sections. A link lands its section at the top of the screen.
+- The rail and the case studies' mission log mark the current section: the last one whose top has passed a third of the way down the screen (the first above it, the last at the end of the page). An entry that was clicked stays marked until the visitor scrolls by hand.
 - On desktop screens (1024px wide and 600px tall or more), short sections (the opening, Education, Architecture, the Query invitation) fit the screen with their content centred. Their spacing follows the screen's height, with a compact mode below 760px tall. Contact fills what the footer leaves, so the last screen shows both whole; `nav.js` measures the footer into `--foot-h`.
 - Architecture keeps every stage's detail in one shared area as tall as the tallest stage, so opening another stage never moves the page.
 - Smooth scrolling starts once the page has loaded (`html.is-loaded`): arriving at an address such as `#architecture` jumps straight there instead of gliding down the whole page.

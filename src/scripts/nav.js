@@ -92,8 +92,8 @@
     });
   });
 
-  /* the current section: links marked data-spy follow the section in the middle of the
-     screen; the rail's ink glides to it. Between rail sections, the last one stays lit. */
+  /* the current section: links marked data-spy follow the section being read (see the
+     rule below); the rail's ink glides to it. Between rail sections, the last one stays lit. */
   var ink = /** @type {HTMLElement|null} */ (railEl.querySelector('.rail__ink'));
   var links = document.querySelectorAll('a[data-spy]');
   /** @type {Record<string, HTMLAnchorElement[]>} */
@@ -121,18 +121,29 @@
     if (byId[id]) byId[id].forEach(function (a) { a.setAttribute('aria-current', 'location'); });
     moveInk();
   };
+  /* the current section is the last one whose top has passed a line a third of the way
+     down the screen; above the first section (a case study's header) it is the first,
+     and at the very end of the page the last */
   var ids = Object.keys(byId);
-  if (ids.length && 'IntersectionObserver' in window) {
-    /** @type {Record<string, boolean>} */
-    var inView = {};
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { inView[e.target.id] = e.isIntersecting; });
-      var hit = '';
-      for (var i = 0; i < ids.length; i++) if (inView[ids[i]]) hit = ids[i];
-      setCurrent(hit);
-    }, { rootMargin: '-42% 0px -52% 0px' });
-    ids.forEach(function (id) { spy.observe(/** @type {Element} */ (document.getElementById(id))); });
-    if (window.pageYOffset < 40) setCurrent(ids[0]);
+  var sections = ids.map(function (id) { return /** @type {HTMLElement} */ (document.getElementById(id)); });
+  var spyQueued = false;
+  /* a clicked entry stays current until the visitor scrolls by hand: after the jump, a
+     short section's neighbour may also be near the top of the screen */
+  var lock = '';
+  DF.each(links, function (a) { a.addEventListener('click', function () { lock = a.getAttribute('data-spy') || ''; setCurrent(lock); }); });
+  ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { lock = ''; }, { passive: true }); });
+  var spyNow = function () {
+    spyQueued = false;
+    if (lock) { setCurrent(lock); return; }
+    var line = window.innerHeight * 0.35, hit = ids[0];
+    for (var i = 0; i < sections.length; i++) if (sections[i].getBoundingClientRect().top <= line) hit = ids[i];
+    if (window.pageYOffset + window.innerHeight >= document.documentElement.scrollHeight - 2) hit = ids[ids.length - 1];
+    setCurrent(hit);
+  };
+  if (ids.length) {
+    window.addEventListener('scroll', function () { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spyNow); } }, { passive: true });
+    window.addEventListener('resize', spyNow, { passive: true });
+    spyNow();
   }
   window.addEventListener('resize', moveInk, { passive: true });
   moveInk();

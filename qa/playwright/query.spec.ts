@@ -68,6 +68,13 @@ test.describe('Query the Engineer', () => {
     await expect(page.locator('.qe__lead')).toBeVisible();
   });
 
+  test('Ask with nothing typed goes back to the box', async ({ page }) => {
+    await page.goto('./query-engineer/');
+    await page.locator('.qe__send').click();
+    await expect(page.locator('[data-qe-input]')).toBeFocused();
+    await expect(page.locator('.qe-msg')).toHaveCount(0);
+  });
+
   test('questions answer from the portfolio', async ({ page }) => {
     await page.goto('./query-engineer/');
     const input = page.locator('[data-qe-input]');

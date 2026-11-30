@@ -93,3 +93,6 @@
 .nf .t-k { color: var(--cyan); }
 .nf .t-warn { color: var(--amber); }
 .nf .t-dim { color: var(--text-2); }
+/* the 404 page is short: its content stretches so the footer meets the bottom of the screen */
+.page-404 { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.page-404 > main { flex: 1 0 auto; display: grid; align-content: center; }

@@ -126,6 +126,13 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = input.value;
+    // nothing typed: back to the box, with a nudge
+    if (!v.trim()) {
+      input.focus();
+      form.classList.remove('is-empty'); void form.offsetWidth; form.classList.add('is-empty');
+      setTimeout(function () { form.classList.remove('is-empty'); }, 600);
+      return;
+    }
     input.value = '';
     ask(v, true);
   });

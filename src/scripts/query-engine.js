@@ -302,8 +302,8 @@
       intent: greeting ? 'help' : 'fallback', matched: greeting,
       title: greeting ? 'What I can answer' : 'Not in this portfolio',
       blocks: greeting
-        ? [p('I’m a portfolio assistant. I answer from what this portfolio documents: experience, projects, technologies, education, how I work and how to get in touch.'), p('Pick a question, or type your own.')]
-        : [p('I couldn’t match that to anything this portfolio documents, and I won’t guess. Try rephrasing, or one of these:')],
+        ? [p('I’m a portfolio assistant. I answer from what this portfolio documents: experience, projects, technologies, education, how I work and how to get in touch.'), p('Ask about any of these in your own words.')]
+        : [p('I couldn’t match that to anything this portfolio documents, and I won’t guess. Try rephrasing, or ask about my projects, experience, technologies, education or how to reach me.')],
       links: greeting ? [] : [{ text: 'Or email me directly', href: 'mailto:' + kb.contact.email }],
       follow: greeting ? kb.suggestions.slice(0, 4) : followFor(kb, 'fallback').concat([kb.suggestions[7]]),
     };

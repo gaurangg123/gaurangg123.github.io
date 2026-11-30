@@ -30,6 +30,15 @@
   [data-vt="data-migration"] { view-transition-name: name-data-migration; }
   ::view-transition-old(.project-name), ::view-transition-new(.project-name) { width: auto; height: 100%; }
 }
+/* the theme switch (src/scripts/theme.js): the whole page is one picture that the new
+   theme reveals in a circle, so nothing else animates in between */
+html.theme-switching::view-transition-old(root), html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-switching .rail, html.theme-switching .fab, html.theme-switching [data-vt] { view-transition-name: none; }
+html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+/* browsers without view transitions: a short fade of the colours instead */
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease, fill 360ms ease, stroke 360ms ease, box-shadow 360ms ease !important;
+}
 @keyframes caret { 50% { opacity: 0; } }
 @keyframes scroll-cue { 0% { top: -40%; } 100% { top: 100%; } }
 

@@ -1,5 +1,5 @@
 /* ---------- Query the Engineer: the conversation ----------
-   Suggested questions and typed questions go to the local engine (query-engine.js);
+   Typed questions go to the local engine (query-engine.js);
    the answer is built with DOM calls only, so nothing typed is ever parsed as HTML.
    Links come from the portfolio's data, never from the question. ?q= asks on arrival. */
 // @ts-check
@@ -80,16 +80,6 @@
       a.links.forEach(function (/** @type {any} */ l) { var li = el('li'); li.appendChild(link(l.href, l.text)); links.appendChild(li); });
       art.appendChild(links);
     }
-    if (a.follow.length) {
-      var next = el('div', 'qe-ans__next');
-      next.appendChild(el('span', 'label', 'Ask next'));
-      a.follow.forEach(function (/** @type {string} */ q) {
-        var b = /** @type {HTMLButtonElement} */ (el('button', 'qe-chip', q));
-        b.type = 'button'; b.setAttribute('data-qe-ask', q);
-        next.appendChild(b);
-      });
-      art.appendChild(next);
-    }
     return art;
   };
 
@@ -129,6 +119,10 @@
     if (smooth) setTimeout(finish, 420); else finish();
   };
 
+  // phones: a shorter prompt that fits the box
+  var short = input.getAttribute('data-short');
+  if (short && window.matchMedia('(max-width: 479.98px)').matches) input.placeholder = short;
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = input.value;
@@ -144,13 +138,9 @@
     if (recall >= asked.length) recall = -1;
     input.value = recall < 0 ? '' : asked[recall];
   });
-  root.addEventListener('click', function (e) {
-    var b = /** @type {Element} */ (e.target).closest('[data-qe-ask]');
-    if (b) ask(b.getAttribute('data-qe-ask') || '');
-  });
   var clear = root.querySelector('[data-qe-clear]');
   if (clear) clear.addEventListener('click', function () {
-    DF.each(log.querySelectorAll('.qe-msg:not([data-qe-welcome])'), function (m) { m.remove(); });
+    DF.each(log.querySelectorAll('.qe-msg'), function (m) { m.remove(); });
     asked = []; recall = -1; waiting = [];
     page.classList.remove('has-talk');
     thinking(false);

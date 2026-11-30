@@ -51,3 +51,14 @@
 .contact__where { display: flex; align-items: center; gap: 8px; margin: 12px 6px 4px; color: var(--text-2); font-size: var(--fs-small); }
 .contact__where .ico { width: 16px; height: 16px; }
 @media (max-width: 479.98px) { .contact__actions .btn { flex: 1 1 100%; } }
+/* short desktop screens: the channels and the footer tighten so the last screen still
+   holds Contact and the footer whole */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .contact__panel { padding: 12px; }
+  .contact__panel-h { margin-bottom: 6px; }
+  .ch { padding: 7px 10px; gap: 12px; }
+  .ch__ico { width: 36px; height: 36px; }
+  .contact__email { margin-top: 18px; }
+  .contact__actions { margin-top: 16px; }
+  .contact__where { margin-top: 8px; }
+}

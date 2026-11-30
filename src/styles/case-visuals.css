@@ -213,7 +213,7 @@ html:not(.js) .demo-preview__frame .ill { border-bottom: 0; border-radius: inher
    Each is plain HTML with selectable text; assets/explain.js adds selection.
    The red accent marks what is selected, always with a second cue (outline,
    fill, weight or a label), so nothing depends on colour alone. */
-.xp { display: grid; gap: var(--s4); }
+.xp { position: relative; display: grid; gap: var(--s4); }
 .xp__lede { max-width: 46em; color: var(--text-2); }
 .xp__foot { max-width: 46em; color: var(--text-2); font-size: var(--fs-small); }
 .xp__tag { color: var(--text-2); font: 500 0.75rem/1.4 var(--font-mono); }

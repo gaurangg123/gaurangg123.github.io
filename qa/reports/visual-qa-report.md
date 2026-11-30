@@ -76,7 +76,20 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 | 29 | Gradient effects while scrolling, in both themes | Three soft fields of colour behind the page drift with the reading position and change mood with each section. This also fixed an old bug: the page colour on `<body>` had been painting over the background layers, so the faint grid now shows too. |
 | 30 | The card illustrations looked AI-generated | Replaced by line-drawn schematics, one per project, built from what each project does (six capabilities around one portal; Excel to charts with a chatbot; a contract read into clauses, obligations and key details; requirements beside a profile, with a person deciding; SQL Server through E·T·V·L to Snowflake; and the two agents' inputs and outputs). They follow the theme and move gently only while on screen. The case studies use them as covers. |
 | 31 | Sections didn't land as screens; at 1920 wide the last screen was cut off | On desktop, scrolling settles at section starts. Short sections fill the screen with their content centred. Contact and the footer share the last screen exactly, at every desktop size tested down to 1280×720. |
-| 32 | Make Query the Engineer more futuristic, with a completely different UI | A console: a one-line bar; a large title that shrinks once a conversation starts; numbered questions as command lines; answers as readout panels with corner marks and a scan as they arrive; a command line with a glowing edge when focused. On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout (status, the visitor's question count, source). A grid floor recedes beneath. Still one screen; only the transcript scrolls. |
+| 32 | Make Query the Engineer more futuristic, with a completely different UI | A console: a slim bar; a large title that shrinks once a conversation starts; numbered questions as command lines; answers as readout panels with corner marks and a scan as they arrive; a command line with a glowing edge when focused. On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout (status, the visitor's question count, source). A grid floor recedes beneath. Still one screen; only the transcript scrolls. |
+
+## Owner review: third round (full-site check)
+
+| # | Finding | Change |
+| --- | --- | --- |
+| 33 | The Architecture link landed with the stage details cut off at the bottom | The section now fits the screen at every stage, from 1920×1080 down to 1280×720. Spacing follows the screen's height, and a compact mode below 760px tall drops the stage subtitles and the small drawing. The detail area is as tall as the tallest stage, so switching stages never moves the page. |
+| 34 | The page jumped by itself while scrolling | The scroll snapping added last round pulled the page back, for example to the opening a few wheel-notches down, or to a section's start from inside it. It is removed. A test wheel-scrolls and checks the page never moves on its own. |
+| 35 | Arriving at a section from another page glided down the whole homepage | Smooth scrolling starts only once the page has loaded, so arrival is an instant jump; clicks within the page stay smooth |
+| 36 | A thin violet line ran through the case-study explainers | A class-name clash: the Experience timeline's `.xp` line also drew on the case studies' `.xp` explainers. The timeline's rules are now scoped to its section. |
+| 37 | Architecture: the streak along the track ran past the first stage, outside the frame | Clipped to the track |
+| 38 | Short laptop screens: the opening, Education and the last screen were slightly taller than the screen | Height-aware sizes for the name, Education and the contact channels and footer; all fit at 1536×730 and 1366×657 |
+| 39 | The theme change wasn't smooth | The new theme spreads in a circle from the button; elsewhere a short fade; instant under reduced motion |
+| 40 | Query the Engineer: too much text and too wide; remove the suggestions; just Clear | No suggested or follow-up questions, no status line and no description. The bar holds the way back and Clear. Before the first question, the title, one line and the command line sit centred. Answers keep to 720px; on phones they use the full width. |
 
 ## Automated layout checks (final run)
 

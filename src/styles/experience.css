@@ -1,6 +1,7 @@
 /* ---------- 05 · experience: a compact editorial timeline ---------- */
-.xp { list-style: none; position: relative; display: grid; gap: clamp(22px, 3vw, 36px); }
-.xp::before { content: ""; position: absolute; left: 7px; top: 12px; bottom: 12px; width: 2px; background: linear-gradient(180deg, var(--cyan), var(--violet) 60%, var(--border-2)); opacity: 0.7; }
+/* .career scopes the bare .xp rules: the case studies use .xp for their explainers too */
+.career .xp { list-style: none; position: relative; display: grid; gap: clamp(22px, 3vw, 36px); }
+.career .xp::before { content: ""; position: absolute; left: 7px; top: 12px; bottom: 12px; width: 2px; background: linear-gradient(180deg, var(--cyan), var(--violet) 60%, var(--border-2)); opacity: 0.7; }
 .xp__item { position: relative; display: grid; gap: 10px; padding-left: 34px; }
 .xp__node { position: absolute; left: 0; top: 10px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--violet); background: var(--bg-0); }
 .xp__item--now .xp__node { border-color: var(--cyan); background: var(--cyan); box-shadow: 0 0 0 5px var(--accent-tint), 0 0 18px var(--glow); }
@@ -21,7 +22,7 @@
 .xp__points--more { margin: 4px 0 8px; color: var(--text-2); font-size: 0.9375rem; }
 .xp__more summary { min-height: 40px; }
 @media (min-width: 900px) {
-  .xp::before { left: calc(220px + 22px); }
+  .career .xp::before { left: calc(220px + 22px); }
   .xp__item { grid-template-columns: 220px minmax(0, 1fr); column-gap: 52px; padding-left: 0; }
   .xp__when { flex-direction: column; align-items: flex-end; text-align: right; gap: 6px; padding-top: 4px; }
   .xp__node { left: calc(220px + 15px); top: 14px; }

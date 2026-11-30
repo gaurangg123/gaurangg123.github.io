@@ -45,3 +45,13 @@
 .cert__issuer { margin-top: 4px; font: 500 var(--fs-label) / 1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--cyan); }
 .cert__note { margin-top: 6px; color: var(--text-2); font-size: var(--fs-small); }
 @media (hover: hover) { .cert:hover { border-color: var(--accent-line); transform: translateY(-2px); } }
+/* short desktop screens: the record keeps to one screen */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .edu .sec-head__title { font-size: clamp(2rem, 6.6vh, 3.5rem); }
+  .edu__degree { gap: 10px; padding: 22px 28px; }
+  .edu__years { font-size: clamp(2.5rem, 8vh, 4.75rem); }
+  .edu__top { margin-bottom: 10px; }
+  .edu__facts { margin-top: 14px; padding-top: 12px; }
+  .edu__meter { margin-top: 12px; }
+  .cert { padding: 14px 18px; }
+}

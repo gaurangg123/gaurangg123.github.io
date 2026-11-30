@@ -10,12 +10,12 @@
 
 | Page | Form factor | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage | Mobile | **93** | **100** | **100** | **100** | 1.4 s | 2.1 s | 280 ms | 0 |
+| Homepage | Mobile | **95** | **100** | **100** | **100** | 1.4 s | 2.1 s | 240 ms | 0 |
 | Homepage | Desktop | **100** | **100** | **100** | **100** | 0.4 s | 0.5 s | 0 ms | 0 |
-| Query the Engineer | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 80 ms | 0 |
+| Query the Engineer | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 0 ms | 0 |
 | Query the Engineer | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
-| Data Migration case study | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 80 ms | 0 |
-| Data Migration case study | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
+| Contract Intelligence case study | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 1.8 s | 0 ms | 0 |
+| Contract Intelligence case study | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
 
 The Query page's first run scored 89 (mobile) and 95 (desktop) for accessibility, and 91 for SEO. That run found three issues:
 

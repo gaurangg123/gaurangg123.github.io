@@ -40,6 +40,13 @@
     };
     var onScroll = function () { if (!queued) { queued = true; setTimeout(function () { requestAnimationFrame(sweep); }, 120); } };
     if (pending.length) window.addEventListener('scroll', onScroll, { passive: true });
+    // keyboard: a block that receives focus shows at once, so focus never lands on
+    // content that is still fading in
+    document.addEventListener('focusin', function (e) {
+      var t = /** @type {Element} */ (e.target);
+      var el = t && t.closest ? /** @type {HTMLElement|null} */ (t.closest('.reveal')) : null;
+      if (el && pending.indexOf(el) !== -1) { el.style.transition = 'none'; show(el); el.classList.remove('reveal', 'is-in'); el.style.transition = ''; }
+    });
   }
 
   // continuous, decorative loops (the contact rings) only while visible

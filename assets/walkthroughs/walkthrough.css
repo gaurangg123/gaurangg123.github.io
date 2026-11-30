@@ -233,7 +233,7 @@ html.wt-open { overflow: hidden; scrollbar-gutter: stable; }
 .wt-file { display: inline-grid; place-items: center; width: 2.5em; height: 3em; flex: none; border-radius: 0.35em; font: 600 0.7em/1 var(--font-mono); color: #FFFFFF; }
 .wt-file--pdf { background: var(--file-pdf); }
 .wt-file--doc { background: var(--info-fill); }
-.wt-file--xls { background: var(--ok-fill); }
+.wt-file--xls { background: #047857; }   /* darker than --ok-fill so the white label passes contrast */
 
 /* ---------- Knowledge Portal ----------
    One portal window; the sidebar marks the current feature and the main area

@@ -17,14 +17,14 @@ The checks below ran on the production build. It was served under `/portfolioweb
 | `npm run typecheck` (TypeScript 5.9, `strict`, `checkJs`) | **Pass**: 0 errors |
 | `npm run validate:html` (html-validate 9) | **Pass**: 0 errors on all 8 HTML pages |
 | `npm run test:unit` (`node:test`) | **Pass**: 22 / 22 |
-| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 127 passed, 0 failed, 6 skipped |
+| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 168 passed, 0 failed, 7 skipped |
 
-The six skips are by design:
+The seven skips are by design:
 
 - The keyboard test and the rail-overlap test run on desktop only.
 - The menu test runs on mobile only.
 - The back/forward test uses the desktop rail.
-- The screen-framing and wheel-scrolling tests are for desktop screens.
+- The screen-framing, wheel-scrolling and mission-log tests are for desktop screens.
 
 ## The requested checklist
 
@@ -50,6 +50,19 @@ The six skips are by design:
 | All social links work | **Pass (targets)** | GitHub, LinkedIn and email `href`s match the supplied profiles. The external sites themselves were not opened, because they are unreachable from here. |
 | No broken images | **Pass** | Every rendered image loads with alt text; every referenced image returns 200. Project drawings are now inline SVG, so the homepage has one image, the portrait. |
 | No uncaught browser errors | **Pass** | None on the homepage, the case studies, the Query page or the 404 page, across a full scroll |
+
+## Full-site audit (every page, link and control)
+
+| Check | Result | How it was tested |
+| --- | --- | --- |
+| Every link | **Pass** | All links on all 9 pages: every internal target returns 200, every `#section` exists on its page, and the only external links are GitHub, LinkedIn, email and the Drive résumé |
+| Every button and disclosure | **Pass** | Each visible control on every page was clicked on desktop and on a phone; each did something, nothing raised an error, and no request failed |
+| Walkthrough player | **Pass** | For all five projects, from the homepage and from the case study, on desktop and phone: play, pause, replay, step buttons, Escape, and focus returning to the button |
+| Keyboard | **Pass** | Tabbing through every page: every stop is visible, on screen and outlined; focus never lands on content still fading in |
+| Accessibility on every page | **Pass** | axe on all 8 pages in both themes, on desktop and phone (32 runs), plus the walkthrough player paused on a step |
+| Text overlap and clipping | **Pass** | A scan of every page at 1920×908, 1440×900 and 390×844 for text over text, text cut off by its box, and controls under the navigation |
+| Without JavaScript | **Pass** | The homepage, the Query page (its eight common questions answered) and the case studies are complete |
+| Site files | **Pass** | Sitemap, robots, icons, social preview image and every file each page loads return 200 |
 
 ## Other checks
 

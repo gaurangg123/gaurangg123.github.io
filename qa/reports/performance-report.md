@@ -10,12 +10,12 @@
 
 | Page | Form factor | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage | Mobile | **95** | **100** | **100** | **100** | 1.4 s | 2.1 s | 240 ms | 0 |
-| Homepage | Desktop | **100** | **100** | **100** | **100** | 0.4 s | 0.5 s | 0 ms | 0 |
-| Query the Engineer | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 0 ms | 0 |
+| Homepage | Mobile | **91** | **100** | **100** | **100** | 1.4 s | 2.0 s | 350 ms | 0 |
+| Homepage | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.5 s | 5 ms | 0 |
+| Query the Engineer | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 30 ms | 0 |
 | Query the Engineer | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
-| Contract Intelligence case study | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 1.8 s | 0 ms | 0 |
-| Contract Intelligence case study | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
+| Knowledge Portal case study | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 100 ms | 0 |
+| Knowledge Portal case study | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
 
 The Query page's first run scored 89 (mobile) and 95 (desktop) for accessibility, and 91 for SEO. That run found three issues:
 
@@ -25,7 +25,7 @@ The Query page's first run scored 89 (mobile) and 95 (desktop) for accessibility
 
 All three are fixed, and the page now has its own axe tests in both themes.
 
-All six results meet the brief's targets: Performance 90+, Accessibility 95+, Best Practices 95+ and SEO 95+.
+All six results meet the brief's targets (the homepage's mobile score varies between 91 and 95 from run to run, with the 3D lattice's start-up work under 4× CPU throttling): Performance 90+, Accessibility 95+, Best Practices 95+ and SEO 95+.
 
 **The live site needs a separate run.**
 

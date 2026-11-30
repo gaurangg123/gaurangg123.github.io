@@ -283,6 +283,19 @@ test.describe('homepage', () => {
     }
   });
 
+  test('content that settles in on scroll shows at once when it receives keyboard focus', async ({ page }) => {
+    await page.goto('./');
+    const held = page.locator('.reveal').first();
+    await expect(held).toHaveCount(1);
+    const id = await held.evaluate((e) => { e.setAttribute('data-probe', '1'); return true; });
+    expect(id).toBe(true);
+    const target = page.locator('[data-probe] a, [data-probe] button, [data-probe] summary').first();
+    if (await target.count()) {
+      await target.focus();
+      await expect(page.locator('[data-probe]')).not.toHaveClass(/reveal/);
+    }
+  });
+
   test('wheel scrolling never pulls the page back', async ({ page }) => {
     test.skip(isMobile(page), 'wheel scrolling');
     await page.setViewportSize({ width: 1920, height: 908 });
@@ -595,10 +608,49 @@ test.describe('case studies and errors', () => {
     });
   }
 
+  test('the mission log marks the section being read, and the entry clicked', async ({ page }) => {
+    test.skip(isMobile(page), 'the mission log is shown on wide screens');
+    await page.goto('./work/knowledge-portal/');
+    const cur = () => page.locator('.cs-toc a[aria-current]');
+    await expect(cur()).toHaveText('The problem');
+    await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }));
+    await expect(cur()).toHaveText('Repository and demo');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(cur()).toHaveText('The problem');
+    // every entry, including the short ones, marks itself when clicked
+    for (const a of await page.locator('.cs-toc a').all()) {
+      const label = (await a.textContent())!.trim();
+      await a.click();
+      await expect(cur()).toHaveText(label);
+    }
+  });
+
+  test('the selected capability hides the line behind it', async ({ page }) => {
+    await page.goto('./work/knowledge-portal/');
+    const on = page.locator('.map__cap[aria-selected="true"]');
+    // a solid card under the tint, so the spoke behind it doesn't show through the label
+    expect(await on.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('the walkthrough player passes contrast checks while paused on a step', async ({ page }) => {
+    await page.goto('./');
+    const btn = page.locator('.demo-btn[data-demo="knowledge-portal"]');
+    await btn.scrollIntoViewIfNeeded();
+    await btn.click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    await page.locator('.wt__play').click();   // pause
+    await page.waitForTimeout(2500);
+    const r = await new AxeBuilder({ page }).include('dialog[open]').withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+
   test('a missing page returns the 404 page with a way home', async ({ page }) => {
     const res = await page.goto('./does-not-exist/deeper/');
     expect(res?.status()).toBe(404);
     await expect(page.locator('h1')).toContainText('nowhere');
+    // the footer meets the bottom of the screen, with no strip of page beneath it
+    const gap = await page.evaluate(() => window.innerHeight - document.querySelector('.footer')!.getBoundingClientRect().bottom);
+    expect(gap).toBeLessThanOrEqual(1);
     await page.getByRole('link', { name: 'Go to the homepage' }).click();
     await expect(page).toHaveURL(/\/portfoliowebiste\/$/);
   });

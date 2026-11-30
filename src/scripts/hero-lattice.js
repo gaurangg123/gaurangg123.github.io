@@ -10,7 +10,7 @@
 
    Budget: it animates only while the hero is on screen and the tab is visible;
    low-power devices and small screens get fewer nodes and 30 fps; reduced motion
-   or "Pause motion" leaves one still frame. Seeded, so every load looks the same. */
+   leaves one still frame. Seeded, so every load looks the same. */
 // @ts-check
 (function () {
   'use strict';

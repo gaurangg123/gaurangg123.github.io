@@ -14,12 +14,12 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 | --- | --- | --- |
 | Navigation | A horizontal bar across the top | A translucent rail fixed to the right edge, with a monogram, icon links with sliding names, a gliding ink on the current section, a reading-progress line, then Query the Engineer, the theme and the résumé. Phones get a floating button and a full-screen menu that opens as a circle from the button. |
 | Opening | Name and tagline over the lattice | An editorial composition: a studio masthead line; the name in two staggered lines; *Engineering Intelligence.* and *Data & AI Engineer.* |
-| Between sections | Stacked rectangles | Slanted bands with a blueprint grid; giant outlined chapter numbers behind each heading; a tilted ribbon of tools under the opening |
+| Between sections | Stacked rectangles | Slanted bands with a blueprint grid; giant outlined chapter numbers behind each heading; a tilted ribbon of tools under the opening. On desktop, sections land as screens, and fields of colour shift as the page is read. |
 | About | Photo and text side by side | The portrait set off-grid with a plate and an ID card; *Now* and *Studied* facts; one panel with the path so far beside how I approach the work |
 | Expertise | A tab list beside one stage | Four numbered plates in an even grid, each with its own animated illustration |
-| Projects | An index beside one showcase | Three labelled groups: the featured project (illustration beside its headline and buttons, the four facts beneath), an even 2×2 grid of the other company projects, and the lab. Large outlined project numbers. On phones the grids become swipeable rows. |
+| Projects | An index beside one showcase | Three labelled groups: the featured project (its schematic beside its headline and buttons, the four facts beneath), an even 2×2 grid of the other company projects, and the lab. Each card leads with an animated line-drawn schematic and an outlined project number. On phones the grids become swipeable rows. |
 | Experience | Track bars and cards | A compact timeline: big year marks on the left, a line with a node per role, the current role lit |
-| Query the Engineer | A terminal section on the homepage | Its own page on one screen (a brief in large stacked type, the conversation beside it, a quiet data network behind; only the conversation scrolls), plus an invitation section on the homepage |
+| Query the Engineer | A terminal section on the homepage | Its own page on one screen, laid out as a console: a one-line bar, the title, the transcript and a command line, with an instrument core beside it and a grid floor beneath; only the transcript scrolls. Plus an invitation section on the homepage. |
 
 ## Pass 1: composition, navigation and spacing
 
@@ -39,7 +39,7 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 | --- | --- | --- |
 | 8 | Light theme: rail, Query page, gallery and architecture | Checked; all on theme tokens. The Query page's network reads the theme colours |
 | 9 | Page transitions and print rules still named the old top bar | Moved to the rail and the menu button |
-| 10 | Motion | The lattice (pointer and cascades), plate illustrations, the ribbon, the Query network and the contact rings run only while visible, and stop under reduced motion or Pause motion |
+| 10 | Motion | The lattice (pointer and cascades), plate illustrations, project schematics, the ribbon and the contact rings run only while visible, and stop under reduced motion |
 
 ## Pass 3: mobile, interaction and polish
 
@@ -66,13 +66,25 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 | 24 | Query the Engineer should be one page, with no page scrolling and no "Try asking" list | The page fits the screen on desktop and phones; only the conversation scrolls; the list is removed |
 | 25 | Revalidate the whole site | Full-page review in both themes on desktop and phone. The thin line down the left margin and the label beside the portrait were also removed, for a cleaner edge. |
 
+## Owner review: second round
+
+| # | Feedback | Change |
+| --- | --- | --- |
+| 26 | The Query page's "Portfolio assistant · Local · answers from this portfolio, not an AI model" read as several headings and wrapped | One line in the console's bar: "Answers from this portfolio · no AI model". The homepage invitation's note says the same, on one line. |
+| 27 | "How this works" was too detailed | Removed. A single footnote under the command line: "Enter to ask · ↑ for your last question · nothing you type is sent anywhere" |
+| 28 | The Pause motion button on the opening didn't look good | Removed, with its script; an old saved pause is cleared, and reduced motion is still honoured |
+| 29 | Gradient effects while scrolling, in both themes | Three soft fields of colour behind the page drift with the reading position and change mood with each section. This also fixed an old bug: the page colour on `<body>` had been painting over the background layers, so the faint grid now shows too. |
+| 30 | The card illustrations looked AI-generated | Replaced by line-drawn schematics, one per project, built from what each project does (six capabilities around one portal; Excel to charts with a chatbot; a contract read into clauses, obligations and key details; requirements beside a profile, with a person deciding; SQL Server through E·T·V·L to Snowflake; and the two agents' inputs and outputs). They follow the theme and move gently only while on screen. The case studies use them as covers. |
+| 31 | Sections didn't land as screens; at 1920 wide the last screen was cut off | On desktop, scrolling settles at section starts. Short sections fill the screen with their content centred. Contact and the footer share the last screen exactly, at every desktop size tested down to 1280×720. |
+| 32 | Make Query the Engineer more futuristic, with a completely different UI | A console: a one-line bar; a large title that shrinks once a conversation starts; numbered questions as command lines; answers as readout panels with corner marks and a scan as they arrive; a command line with a glowing edge when focused. On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout (status, the visitor's question count, source). A grid floor recedes beneath. Still one screen; only the transcript scrolls. |
+
 ## Automated layout checks (final run)
 
-**9 / 9 viewports clean.** The checks found no horizontal overflow, nothing past the edge (the intentional sideways rows excepted), no clipped controls, no broken images, no targets under 24px and no console errors. Details are in `qa/screenshots/layout-checks.json`.
+**9 / 9 viewports clean** (1920×1080 down to 360×800). The checks found no horizontal overflow, nothing past the edge (the intentional sideways rows excepted), no clipped controls, no broken images, no targets under 24px and no console errors. Details are in `qa/screenshots/layout-checks.json`.
 
 ## Screenshots
 
-- `qa/screenshots/requested/`: the 17 views asked for. They cover:
+- `qa/screenshots/requested/`: the 17 views asked for, plus the project schematics (18) and the empty Query console (19). They cover:
   - desktop hero, right-side navigation, About, Expertise, Projects, Experience, Education, Architecture, Query promo, Contact and the Query page;
   - mobile homepage, mobile navigation, mobile Query page and mobile projects;
   - the light theme.

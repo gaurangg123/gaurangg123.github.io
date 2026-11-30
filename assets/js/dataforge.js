@@ -108,6 +108,7 @@
   /* reading progress: the rail's line and the small-screen back-to-top ring */
   var fill = /** @type {HTMLElement|null} */ (railEl.querySelector('[data-progress]'));
   var toTop = /** @type {HTMLElement|null} */ (document.querySelector('[data-to-top]'));
+  var glow = /** @type {HTMLElement|null} */ (document.querySelector('[data-glow]'));
   var queued = false;
   var onScroll = function () {
     queued = false;
@@ -115,12 +116,20 @@
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var p = String(max > 0 ? Math.min(1, y / max) : 0);
     if (fill) fill.style.setProperty('--p', p);
+    if (glow) glow.style.setProperty('--p', p);
     if (toTop) { toTop.style.setProperty('--p', p); toTop.classList.toggle('is-on', y > window.innerHeight * 0.9); }
     DF.root.classList.toggle('is-scrolled', y > 8);
   };
   window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   onScroll();
+
+  /* the last screen holds Contact and the footer together: Contact leaves room for it */
+  var foot = /** @type {HTMLElement|null} */ (document.querySelector('.footer'));
+  if (foot && 'ResizeObserver' in window) {
+    var f = foot;
+    new ResizeObserver(function () { DF.root.style.setProperty('--foot-h', f.offsetHeight + 'px'); }).observe(f);
+  }
 
   /* small screens: the menu sheet */
   var btn = /** @type {HTMLButtonElement|null} */ (document.querySelector('[data-menu-btn]'));
@@ -201,6 +210,7 @@
   var setCurrent = function (id) {
     if (!id || id === current) return;
     current = id;
+    if (glow) glow.setAttribute('data-at', id);
     DF.each(links, function (a) { a.removeAttribute('aria-current'); });
     if (byId[id]) byId[id].forEach(function (a) { a.setAttribute('aria-current', 'location'); });
     moveInk();
@@ -222,36 +232,6 @@
   moveInk();
 })();
 
-/* ===== motion-pref.js ===== */
-/* ---------- "Pause motion": stops every continuous animation on the site ----------
-   Remembered for the next visit. Hidden when the device already asks for reduced
-   motion, because then nothing loops in the first place. */
-(function () {
-  'use strict';
-  var DF = window.DF;
-  var btn = document.querySelector('[data-motion-toggle]');
-  if (!btn) return;
-  var b = /** @type {HTMLElement} */ (btn);
-  var label = b.querySelector('[data-motion-label]');
-  var item = /** @type {HTMLElement} */ (b.closest('li') || b);
-
-  var render = function () {
-    var off = DF.root.classList.contains('motion-off');
-    b.setAttribute('aria-pressed', String(off));
-    if (label) label.textContent = off ? 'Resume motion' : 'Pause motion';
-    item.hidden = DF.reduce.matches;
-  };
-  b.addEventListener('click', function () {
-    var off = !DF.root.classList.contains('motion-off');
-    DF.root.classList.toggle('motion-off', off);
-    try { localStorage.setItem('df-motion', off ? 'off' : 'on'); } catch (e) { /* private mode: not remembered */ }
-    render();
-    document.dispatchEvent(new CustomEvent('df:motion'));
-  });
-  DF.onMedia(DF.reduce, render);
-  render();
-})();
-
 /* ===== hero-lattice.js ===== */
 /* ---------- hero: the 3D data lattice ----------
    A Fibonacci-sphere shell of nodes around a three-layer neural core, joined by
@@ -265,7 +245,7 @@
 
    Budget: it animates only while the hero is on screen and the tab is visible;
    low-power devices and small screens get fewer nodes and 30 fps; reduced motion
-   or "Pause motion" leaves one still frame. Seeded, so every load looks the same. */
+   leaves one still frame. Seeded, so every load looks the same. */
 (function () {
   'use strict';
   var DF = window.DF;
@@ -759,7 +739,7 @@
 
 /* ===== expertise.js ===== */
 /* ---------- disciplines: each illustration moves while its plate is on screen (or
-   hovered), and stops otherwise, under reduced motion and "Pause motion" ---------- */
+   hovered), and stops otherwise, under reduced motion ---------- */
 (function () {
   'use strict';
   var DF = window.DF;
@@ -811,6 +791,20 @@
   };
   DF.each(buttons, function (b) { b.addEventListener('click', function () { filter(b.getAttribute('data-filter') || 'all'); }); });
   DF.each(cards, function (c) { c.addEventListener('animationend', function () { c.classList.remove('is-entering'); }); });
+})();
+
+/* ===== schematics.js ===== */
+/* ---------- project schematics: each drawing moves only while it is on screen ----------
+   and motion is allowed; otherwise it stays a still drawing. */
+(function () {
+  'use strict';
+  var DF = window.DF;
+  DF.each(document.querySelectorAll('[data-sk]'), function (el) {
+    var seen = false;
+    var set = function () { el.classList.toggle('is-live', DF.motionOn() && seen); };
+    DF.watch(el, function (on) { seen = on; set(); }, '0px 0px -10% 0px');
+    DF.onMotion(set);
+  });
 })();
 
 /* ===== walkthrough-loader.js ===== */

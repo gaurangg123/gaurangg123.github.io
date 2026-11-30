@@ -35,16 +35,17 @@
 .px__card[hidden] { display: none !important; }
 .px__card.is-entering { animation: px-in 480ms var(--ease-out) both; animation-delay: calc(var(--k, 0) * 45ms); }
 @keyframes px-in { from { opacity: 0; transform: translateY(12px); } }
-.px__media { position: relative; display: block; flex: none; overflow: hidden; aspect-ratio: 16 / 9; background: #0A1020; } /* the illustrations are dark in both themes */
-.px__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 800ms var(--ease-out); }
-.px__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--tone) 18%, transparent), transparent 45%); pointer-events: none; }
+.px__media { position: relative; display: block; flex: none; overflow: hidden; aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border); }
+/* the schematic fills the frame; padding keeps it clear of the label and the number */
+.px__media .sk-wrap { position: absolute; inset: 0; padding: 40px 12px 12px; }
+.px__media .sk { transition: transform 800ms var(--ease-out); }
 .px__num {
-  position: absolute; right: 14px; bottom: -0.12em; z-index: 1; pointer-events: none;
-  font: 700 clamp(3.5rem, 2.8rem + 2.6vw, 5.5rem) / 1 var(--font-display); letter-spacing: -0.06em;
-  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--tone) 80%, transparent);
+  position: absolute; right: 14px; top: 4px; z-index: 1; pointer-events: none;
+  font: 700 2.25rem / 1 var(--font-display); letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--tone) 85%, transparent);
   transition: transform 600ms var(--ease-out);
 }
-.px__tag { position: absolute; left: 12px; top: 12px; z-index: 1; padding: 5px 9px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; background: rgba(5, 7, 13, 0.75); color: #CBD5E1; font: 500 0.6875rem / 1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.px__tag { position: absolute; left: 12px; top: 10px; z-index: 1; padding: 5px 9px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--glass-strong); color: var(--text-2); font: 500 0.6875rem / 1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .px__body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: clamp(16px, 2vw, 24px); }
 .px__head { display: grid; gap: 8px; }
 .px__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 500 0.75rem / 1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
@@ -66,8 +67,8 @@
 .px__sample .exp__sample { margin-top: 10px; }
 @media (hover: hover) {
   .px__card:hover { border-color: color-mix(in srgb, var(--tone) 40%, var(--border)); box-shadow: var(--shadow-2); }
-  .px__card:hover .px__media img { transform: scale(1.04); }
-  .px__card:hover .px__num { transform: translateY(-6px); }
+  .px__card:hover .px__media .sk { transform: scale(1.03); }
+  .px__card:hover .px__num { transform: translateY(2px); }
   .px__title a:hover { background-size: 100% 2px; }
 }
 
@@ -86,7 +87,9 @@
   .px--feature .px__facts { grid-column: 1 / -1; grid-row: 6; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 28px; padding: 22px 0 26px; }
 }
 @media (min-width: 900px) and (max-width: 1023.98px) { .px--feature .px__facts { grid-template-columns: 1fr 1fr; } }
-.px--lab .px__media { aspect-ratio: 2 / 1; }
+.px--lab .px__media { aspect-ratio: 16 / 9; }
+@media (min-width: 640px) { .px--lab .px__media { aspect-ratio: 2 / 1; } }
+@media (max-width: 639.98px) { .px__media .sk-wrap { padding: 36px 4px 6px; } }
 
 /* small screens: the featured project stays whole; the others scroll sideways */
 .px__swipe { display: none; }

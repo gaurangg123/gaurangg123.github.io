@@ -1,0 +1,78 @@
+/* ---------- project schematics: line drawings on a dotted blueprint ----------
+   Drawn by src/components/schematics.js. The panel follows the theme; the accent is the
+   card's tone. Everything below is the still drawing; the motion is added only while a
+   drawing is on screen (.is-live, from src/scripts/schematics.js) and motion is allowed.
+   Only transform, opacity and stroke-dashoffset change. */
+.sk-wrap {
+  --sk-bg: #0A1020; --sk-grid: rgba(148, 163, 184, 0.13); --sk-line: rgba(148, 163, 184, 0.46); --sk-dim: rgba(148, 163, 184, 0.24);
+  --sk-fill: #0F172A; --sk-text: #94A3B8; --sk-ink: #E2E8F0; --sk-del: #F87171; --sk-add: #34D399;
+  display: block; width: 100%; height: 100%;
+  background:
+    radial-gradient(circle at 1px 1px, var(--sk-grid) 1px, transparent 1.6px) 0 0 / 16px 16px,
+    radial-gradient(ellipse 70% 70% at 50% 45%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 75%),
+    var(--sk-bg);
+}
+[data-theme="light"] .sk-wrap {
+  --sk-bg: #F6F8FC; --sk-grid: rgba(15, 23, 42, 0.12); --sk-line: rgba(15, 23, 42, 0.4); --sk-dim: rgba(15, 23, 42, 0.18);
+  --sk-fill: #FFFFFF; --sk-text: #475569; --sk-ink: #0F172A; --sk-del: #DC2626; --sk-add: #059669;
+}
+.sk { display: block; width: 100%; height: 100%; overflow: visible; }
+.sk text { font: 500 9px var(--font-mono); letter-spacing: 0.08em; fill: var(--sk-text); }
+.sk .t-p { font-size: 10px; }
+.sk .t-xs { font-size: 8px; }
+.sk .t-q { font-size: 9.5px; letter-spacing: 0.02em; }
+.sk .t-big { font: 700 17px var(--font-display); letter-spacing: 0; }
+.sk .t-ink { fill: var(--sk-ink); }
+.sk .t-tone { fill: var(--tone-tx); }
+.sk .t-dim { fill: var(--sk-dim); }
+.sk .t-del { fill: var(--sk-del); font-size: 11px; }
+.sk .t-add { fill: var(--sk-add); font-size: 11px; }
+.sk .b { fill: var(--sk-fill); stroke: var(--sk-line); stroke-width: 1; }
+.sk .b.acc { fill: var(--sk-fill); stroke: var(--tone); stroke-width: 1.4; }
+.sk .w { fill: none; stroke: var(--sk-dim); stroke-width: 1.2; }
+.sk .ln { fill: none; stroke: var(--sk-line); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.sk .acc { fill: none; stroke: var(--tone); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sk .accf { fill: var(--tone); }
+.sk .pip { fill: var(--sk-dim); }
+.sk .dash { stroke-dasharray: 3 5; }
+.sk .soft { fill: color-mix(in srgb, var(--tone) 16%, transparent); }
+.sk .chip { fill: color-mix(in srgb, var(--tone) 14%, transparent); stroke: color-mix(in srgb, var(--tone) 60%, transparent); stroke-width: 1; }
+.sk .txt { stroke: var(--sk-dim); stroke-width: 3.5; stroke-linecap: round; }
+.sk .txt.strong { stroke: var(--sk-line); }
+.sk .txt.tone { stroke: color-mix(in srgb, var(--tone) 70%, transparent); }
+.sk .mark { fill: color-mix(in srgb, var(--tone) 26%, transparent); }
+.sk .scan { fill: color-mix(in srgb, var(--tone) 12%, transparent); }
+.sk .bar { fill: color-mix(in srgb, var(--tone) 78%, transparent); }
+.sk .trend { stroke-width: 1.6; }
+.sk .flow { fill: none; stroke: var(--tone); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0.5 11.5; }
+.sk .del { fill: color-mix(in srgb, var(--sk-del) 12%, transparent); }
+.sk .add { fill: color-mix(in srgb, var(--sk-add) 12%, transparent); }
+.sk .del-l { stroke: color-mix(in srgb, var(--sk-del) 55%, transparent); }
+.sk .add-l { stroke: color-mix(in srgb, var(--sk-add) 65%, transparent); }
+.sk .sk-spin, .sk .sk-pulse, .sk .sk-grow, .sk .sk-type, .sk .sk-dots { transform-box: fill-box; transform-origin: center; }
+.sk .sk-grow { transform-origin: 50% 100%; }
+.sk .sk-type { transform-origin: 0 50%; }
+.sk .sk-pulse { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .is-live .sk-flow { animation: sk-flow 1.4s linear infinite; animation-delay: calc(var(--d, 0s) * -1); }
+  html:not(.motion-off) .is-live .sk-spin { animation: sk-spin 14s linear infinite; }
+  html:not(.motion-off) .is-live .sk-pulse { animation: sk-pulse 2.4s var(--ease-out) infinite; animation-delay: var(--d, 0s); }
+  html:not(.motion-off) .is-live .sk-blink { animation: sk-blink 2.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  html:not(.motion-off) .is-live .sk-dots { animation: sk-dots 1.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  html:not(.motion-off) .is-live .sk-grow { animation: sk-grow 3.2s var(--ease-out) infinite; animation-delay: var(--d, 0s); }
+  html:not(.motion-off) .is-live .sk-draw { stroke-dasharray: 1; animation: sk-draw 3.6s var(--ease-out) infinite; animation-delay: var(--d, 0s); }
+  html:not(.motion-off) .is-live .sk-in { animation: sk-in 4.2s var(--ease-out) infinite; animation-delay: var(--d, 0s); }
+  html:not(.motion-off) .is-live .sk-type { animation: sk-type 4.2s var(--ease-out) infinite; animation-delay: var(--d, 0s); }
+  html:not(.motion-off) .is-live .sk-scan { animation: sk-scan 3.6s ease-in-out infinite alternate; }
+}
+@keyframes sk-flow { to { stroke-dashoffset: -24; } }
+@keyframes sk-spin { to { transform: rotate(360deg); } }
+@keyframes sk-pulse { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
+@keyframes sk-blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes sk-dots { 0%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+@keyframes sk-grow { 0% { transform: scaleY(0.25); } 35%, 80% { transform: scaleY(1); } 100% { transform: scaleY(0.25); } }
+@keyframes sk-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 45%, 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes sk-in { 0% { opacity: 0; transform: translateX(-8px); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes sk-type { 0% { transform: scaleX(0); } 22%, 84% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0.2; } }
+@keyframes sk-scan { from { transform: translateY(-56px); } to { transform: translateY(78px); } }

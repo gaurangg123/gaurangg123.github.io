@@ -6,6 +6,7 @@
 // the experiments show a sample input and output. Unconfirmed facts stay marked as such.
 const { CATEGORIES, PROJECTS } = require('../data/projects.js');
 const { secHead, icon, tags } = require('./ui.js');
+const { schematic } = require('./schematics.js');
 
 const CAT = Object.fromEntries(CATEGORIES);
 const TONE = { data: 'cyan', ai: 'violet', automation: 'green', analytics: 'amber', software: 'blue' };
@@ -67,8 +68,7 @@ const card = (p, i) => {
   const size = SIZE[p.slug] || 'card';
   const feature = size === 'feature';
   const href = isCase ? `work/${p.slug}/` : null;
-  const img = `<img src="assets/projects/${p.slug}-800.webp" srcset="assets/projects/${p.slug}-800.webp 800w, assets/projects/${p.slug}-1600.webp 1600w" sizes="${feature ? '(min-width: 1024px) 760px' : '(min-width: 1024px) 640px'}, (min-width: 640px) 90vw, calc(100vw - 32px)" width="1600" height="1000" alt="" loading="lazy" decoding="async" />`;
-  const media = `<span class="px__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${img}<span class="px__tag">Illustration</span>`;
+  const media = `${schematic(p.slug)}<span class="px__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="px__tag">Schematic</span>`;
   return `        <article class="px__card px--${size}" id="px-${p.slug}" data-mission data-cats="${p.categories.join(' ')}" data-tone="${IDENTITY[p.slug]}" aria-labelledby="m-${p.slug}">
           ${href ? `<a class="px__media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>` : `<div class="px__media">${media}</div>`}
           <div class="px__body">
@@ -101,7 +101,7 @@ const projects = (titles) => {
   const lab = list.filter((p) => p.type !== 'Company project');
   return `<section class="section missions" id="projects" aria-labelledby="projects-title">
   <div class="container">
-    ${secHead({ num: '04', label: 'Engineering missions', id: 'projects-title', title: 'Systems built for <em>real work.</em>', lede: 'Five enterprise applications from my work at Tata Technologies, and two AI-agent experiments. Company projects are shown with original illustrations and sample data; their code and live systems aren’t public.', split: true })}
+    ${secHead({ num: '04', label: 'Engineering missions', id: 'projects-title', title: 'Systems built for <em>real work.</em>', lede: 'Five enterprise applications from my work at Tata Technologies, and two AI-agent experiments. Company projects are shown as schematics and sample data; their code and live systems aren’t public.', split: true })}
     <div class="px" data-explorer>
       <div class="px__bar js-only">
         <div class="filters" role="group" aria-label="Filter projects by category" data-filters>
@@ -133,4 +133,4 @@ ${lab.map((p, i) => card(p, i + company.length)).join('\n')}
 </section>`;
 };
 
-module.exports = { projects, SAMPLES, TONE, CAT };
+module.exports = { projects, SAMPLES, TONE, CAT, IDENTITY };

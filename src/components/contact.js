@@ -8,7 +8,7 @@ const channel = (ico, name, value, href, external) => {
   return `<li>${external ? ext(href, inner, 'ch') : `<a class="ch" href="${href}">${inner}</a>`}</li>`;
 };
 
-const contact = () => `<section class="section contact" id="contact" aria-labelledby="contact-title">
+const contact = () => `<section class="section contact screen" id="contact" aria-labelledby="contact-title">
   <div class="contact__signal" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="container contact__grid">
     <div class="contact__main" data-reveal>

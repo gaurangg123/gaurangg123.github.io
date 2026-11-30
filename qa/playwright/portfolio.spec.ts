@@ -64,7 +64,7 @@ test.describe('homepage', () => {
       const img = i as HTMLImageElement;
       return { src: img.currentSrc || img.src, shown: img.getClientRects().length > 0, ok: img.complete && img.naturalWidth > 0, lazy: img.loading === 'lazy', alt: img.getAttribute('alt') };
     }));
-    expect(imgs.filter((i) => i.shown).length).toBeGreaterThanOrEqual(2);
+    expect(imgs.filter((i) => i.shown).length).toBeGreaterThanOrEqual(1);
     for (const i of imgs) {
       expect(i.alt, i.src).not.toBeNull();
       // images in projects not on show wait (lazily) until they are shown
@@ -216,6 +216,59 @@ test.describe('homepage', () => {
     } else {
       const row = page.locator('.px__grid--more');
       expect(await row.evaluate((r) => r.scrollWidth > r.clientWidth + 100)).toBe(true);
+    }
+  });
+
+  test('project schematics: one drawing per project, moving only while on screen', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.locator('.px__card .px__media svg.sk')).toHaveCount(7);
+    await expect(page.locator('.px__card .px__media img')).toHaveCount(0);
+    await expect(page.locator('.px__tag').first()).toHaveText('Schematic');
+    const first = page.locator('.px__card [data-sk]').first();
+    await expect(first).not.toHaveClass(/is-live/);
+    await first.scrollIntoViewIfNeeded();
+    await expect(first).toHaveClass(/is-live/);
+    // the drawings take the theme
+    const dark = await first.evaluate((e) => getComputedStyle(e).getPropertyValue('--sk-bg').trim());
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    expect(await first.evaluate((e) => getComputedStyle(e).getPropertyValue('--sk-bg').trim())).not.toBe(dark);
+  });
+
+  test('colour follows the reading position and the section, in both themes', async ({ page }) => {
+    for (const theme of ['dark', 'light']) {
+      await page.goto('./');
+      await page.evaluate((t) => { localStorage.setItem('df-theme', t); }, theme);
+      // a fresh visit (a reload would restore the earlier scroll position)
+      await page.goto('about:blank');
+      await page.goto('./');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const glow = page.locator('[data-glow]');
+      await expect(glow).toBeVisible();
+      // nothing paints the page colour over the layer
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+      const p = () => glow.evaluate((e) => Number((e as HTMLElement).style.getPropertyValue('--p')));
+      await expect.poll(p).toBe(0);
+      await page.evaluate(() => document.getElementById('experience')!.scrollIntoView({ behavior: 'instant' }));
+      await expect.poll(p).toBeGreaterThan(0.3);
+      await expect(glow).toHaveAttribute('data-at', 'experience');
+    }
+  });
+
+  test('screens: short sections fill the screen, and Contact shares the last one with the footer', async ({ page }) => {
+    test.skip(isMobile(page), 'the framing is for desktop screens');
+    for (const [w, h] of [[1920, 1080], [1920, 950], [1440, 900], [1366, 768], [1280, 720]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('./');
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toContain('y');
+      for (const id of ['education', 'architecture', 'query']) {
+        expect((await page.locator('#' + id).boundingBox())!.height, `${id} at ${w}×${h}`).toBeGreaterThanOrEqual(h - 1);
+      }
+      await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }));
+      await expect.poll(() => page.evaluate(() => {
+        const c = document.getElementById('contact')!.getBoundingClientRect();
+        const f = document.querySelector('.footer')!.getBoundingClientRect();
+        return c.top >= -1 && f.bottom <= innerHeight + 1;
+      }), `the last screen at ${w}×${h}`).toBe(true);
     }
   });
 
@@ -394,8 +447,8 @@ test.describe('homepage', () => {
     await btn.click();
     await expect(html).toHaveAttribute('data-theme', 'light');
     await expect(btn).toHaveAttribute('aria-pressed', 'true');
-    // the body eases between themes, so wait for it to settle
-    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(245, 247, 251)');
+    // the page colour (on <html>) eases between themes, so wait for it to settle
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(245, 247, 251)');
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'light');
     await page.goto('./work/knowledge-portal/');
@@ -414,15 +467,12 @@ test.describe('homepage', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('gaurangashava@gmail.com');
   });
 
-  test('Pause motion stops the hero and is remembered', async ({ page }) => {
+  test('there is no Pause motion button, and an old saved pause no longer stops motion', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('df-motion', 'off'));
     await page.goto('./');
-    const btn = page.locator('[data-motion-toggle]');
-    await btn.click();
-    await expect(btn).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('html')).toHaveClass(/motion-off/);
-    await page.reload();
-    await expect(page.locator('html')).toHaveClass(/motion-off/);
-    await expect(page.locator('.hero__role')).toHaveText('Data & AI Engineer.');
+    await expect(page.locator('[data-motion-toggle]')).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveClass(/motion-off/);
+    expect(await page.evaluate(() => localStorage.getItem('df-motion'))).toBeNull();
   });
 
   test('no serious accessibility violations (axe)', async ({ page }) => {
@@ -465,7 +515,6 @@ test.describe('homepage', () => {
     const page = await ctx.newPage();
     await page.goto('./');
     await expect(page.locator('.reveal')).toHaveCount(0);
-    await expect(page.locator('[data-motion-toggle]').locator('xpath=..')).toBeHidden();
     await expect(page.locator('[data-lattice]')).toHaveClass(/is-ready/);
     // the still frame is redrawn if the hero resizes (e.g. as web fonts arrive): compare once settled
     await page.evaluate(() => document.fonts.ready);
@@ -474,6 +523,10 @@ test.describe('homepage', () => {
     await page.waitForTimeout(600);
     const b = await page.locator('[data-lattice]').screenshot();
     expect(Buffer.compare(a, b)).toBe(0);
+    // the project schematics stay still drawings
+    await page.locator('.px__card [data-sk]').first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await expect(page.locator('[data-sk].is-live')).toHaveCount(0);
     await ctx.close();
   });
 });
@@ -486,7 +539,7 @@ test.describe('case studies and errors', () => {
       expect(res?.status()).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('.cs-sec')).toHaveCount(8);
-      await expect(page.locator('.cs-head__cover img')).toHaveJSProperty('complete', true);
+      await expect(page.locator('.cs-head__cover svg.sk')).toBeVisible();
       await expect(page.locator('a[rel="next"], a[rel="prev"]').first()).toBeVisible();
       await scrollThrough(page);
       await page.waitForLoadState('networkidle');

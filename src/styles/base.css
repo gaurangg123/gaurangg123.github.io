@@ -4,16 +4,19 @@ html {
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   scroll-padding-top: 20px;
   background: var(--bg-0);
+  transition: background-color var(--t-mid) ease;
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0; min-height: 100vh; overflow-x: clip;
-  background: var(--bg-0); color: var(--text);
+  color: var(--text);
   font: 400 var(--fs-body) / var(--lh-body) var(--font-sans);
   font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-  transition: background-color var(--t-mid) ease, color var(--t-mid) ease;
+  transition: color var(--t-mid) ease;
 }
+/* the page colour lives on <html>: a background on <body> would paint over the fixed
+   layers behind the content (the grid and the glow) */
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre { margin: 0; }
 ul, ol { padding: 0; }
 img, svg, video, canvas { display: block; max-width: 100%; }
@@ -37,12 +40,27 @@ body::before {
   -webkit-mask-image: radial-gradient(ellipse 120% 90% at 60% 0%, #000 30%, rgba(0, 0, 0, 0.35) 75%);
   mask-image: radial-gradient(ellipse 120% 90% at 60% 0%, #000 30%, rgba(0, 0, 0, 0.35) 75%);
 }
-body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(ellipse 70% 45% at 75% -5%, color-mix(in srgb, var(--cyan) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 0% 25%, color-mix(in srgb, var(--violet) 9%, transparent), transparent 70%);
-}
+/* the colour of the page: three soft fields of light behind everything. They drift as the
+   page is read (--p, set by src/scripts/nav.js) and change colour with the section on
+   screen (data-at). Only transform and opacity change, so scrolling stays smooth. */
+.glow { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.glow i { position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; opacity: 0; transition: opacity 1.4s ease; will-change: transform, opacity; }
+.glow__a { left: -34vmax; top: -38vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--cyan) var(--glow-k, 30%), transparent), transparent); transform: translate3d(calc(var(--p, 0) * 38vw), calc(var(--p, 0) * 62vh), 0); }
+.glow__b { right: -38vmax; top: -16vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) var(--glow-k, 30%), transparent), transparent); transform: translate3d(calc(var(--p, 0) * -34vw), calc(var(--p, 0) * 44vh), 0); }
+.glow__c { left: -10vmax; bottom: -52vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--green) var(--glow-k, 26%), transparent), transparent); transform: translate3d(calc(var(--p, 0) * 30vw), calc(var(--p, 0) * -46vh), 0); }
+[data-theme="light"] .glow { --glow-k: 22%; }
+/* the mood of each section */
+.glow .glow__a, .glow .glow__b { opacity: 0.8; }
+.glow[data-at="home"] .glow__a { opacity: 1; } .glow[data-at="home"] .glow__b { opacity: 0.7; } .glow[data-at="home"] .glow__c { opacity: 0; }
+.glow[data-at="about"] .glow__a { opacity: 0.35; } .glow[data-at="about"] .glow__b { opacity: 1; } .glow[data-at="about"] .glow__c { opacity: 0.2; }
+.glow[data-at="expertise"] .glow__a { opacity: 0.9; } .glow[data-at="expertise"] .glow__b { opacity: 0.5; } .glow[data-at="expertise"] .glow__c { opacity: 0.5; }
+.glow[data-at="projects"] .glow__a { opacity: 1; } .glow[data-at="projects"] .glow__b { opacity: 0.8; } .glow[data-at="projects"] .glow__c { opacity: 0.1; }
+.glow[data-at="experience"] .glow__a { opacity: 0.4; } .glow[data-at="experience"] .glow__b { opacity: 0.6; } .glow[data-at="experience"] .glow__c { opacity: 1; }
+.glow[data-at="education"] .glow__a { opacity: 0.3; } .glow[data-at="education"] .glow__b { opacity: 1; } .glow[data-at="education"] .glow__c { opacity: 0.4; }
+.glow[data-at="architecture"] .glow__a { opacity: 1; } .glow[data-at="architecture"] .glow__b { opacity: 0.4; } .glow[data-at="architecture"] .glow__c { opacity: 0.6; }
+.glow[data-at="contact"] .glow__a { opacity: 0.9; } .glow[data-at="contact"] .glow__b { opacity: 1; } .glow[data-at="contact"] .glow__c { opacity: 0.3; }
+.page-query .glow { display: none; }
+@media (prefers-reduced-motion: reduce) { .glow i { transform: none !important; } }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) body::before { animation: grid-drift 40s linear infinite; }
 }
@@ -189,3 +207,16 @@ html:not(.js) .js-only { display: none !important; }
 html.js .nojs-only { display: none !important; }
 .placeholder { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-style: normal; }
 .placeholder::before { content: "TBC"; padding: 2px 6px; border: 1px dashed var(--border-2); border-radius: 4px; font: 500 0.6875rem/1.2 var(--font-mono); letter-spacing: 0.08em; }
+
+/* ---------- screens: on a desktop, the page reads as a series of screens ----------
+   Scrolling settles at the start of a section when it ends near one (proximity, so long
+   sections still scroll freely). Short sections fill the screen with their content
+   centred, and Contact shares the last screen with the footer (--foot-h, measured by
+   src/scripts/nav.js), so the end of the page is seen whole. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  html { scroll-snap-type: y proximity; scroll-padding-top: 0; }
+  main > section { scroll-snap-align: start; }
+  .screen { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; }
+  .screen > .container { width: auto; }
+  .contact.screen { min-height: calc(100vh - var(--foot-h, 204px)); min-height: calc(100svh - var(--foot-h, 204px)); padding-block: clamp(24px, 5vh, 96px); }
+}

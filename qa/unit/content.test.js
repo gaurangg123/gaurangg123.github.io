@@ -93,7 +93,7 @@ test('the old terminal is gone; Query the Engineer is its own page', () => {
   for (const page of pages) assert.doesNotMatch(built(page), /data-term|id="terminal"|href="[^"]*#terminal"/i, page);
   const home = built('index.html');
   assert.match(home, /href="query-engineer\/"[^>]*>Explore Query the Engineer/);
-  assert.match(built('query-engineer/index.html'), /not an AI chatbot/);
+  assert.match(built('query-engineer/index.html'), /Answers from this portfolio · no AI model/);
   assert.match(built('sitemap.xml'), /query-engineer\//);
 });
 

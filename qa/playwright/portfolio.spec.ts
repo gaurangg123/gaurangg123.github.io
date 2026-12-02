@@ -214,8 +214,11 @@ test.describe('homepage', () => {
       const [b1, b2] = await Promise.all(['#px-business-sheet .px__go', '#px-contract-intelligence .px__go'].map(box));
       expect(Math.abs(b1.y - b2.y)).toBeLessThan(2);
     } else {
+      // phones: one card to a row, nothing to swipe
       const row = page.locator('.px__grid--more');
-      expect(await row.evaluate((r) => r.scrollWidth > r.clientWidth + 100)).toBe(true);
+      expect(await row.evaluate((r) => r.scrollWidth - r.clientWidth)).toBeLessThanOrEqual(0);
+      const xs = await row.locator('.px__card').evaluateAll((l) => l.map((c) => Math.round(c.getBoundingClientRect().x)));
+      expect(new Set(xs).size).toBe(1);
     }
   });
 
@@ -425,8 +428,30 @@ test.describe('homepage', () => {
     await expect(current()).toHaveText('AI / ML Layer');
     await expect(steps.nth(4)).toBeFocused();
     await expect.poll(() => steps.nth(4).evaluate((e) => Math.round(e.getBoundingClientRect().top / window.innerHeight * 100))).toBeLessThan(50);
-    // the drawing shown is the current stage's, on wide screens
-    if (!isMobile(page)) await expect(section.locator('.arch__scene.is-on')).toHaveAttribute('data-tone', 'violet');
+    // the drawing shown is the current stage's, on every screen (phones pin it too)
+    await expect(section.locator('.arch__scene.is-on')).toHaveAttribute('data-tone', 'violet');
+    await expect(section.locator('.arch__scene.is-on svg')).toBeVisible();
+    const frame = (await section.locator('.arch__scenes').boundingBox())!;
+    const art = (await section.locator('.arch__scene.is-on svg').boundingBox())!;
+    expect(art.y).toBeGreaterThanOrEqual(frame.y - 1);
+    expect(art.y + art.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
+  });
+
+  test('project cards: nothing scrolls sideways, and every card fits the screen', async ({ page }) => {
+    // [width, height, the share of the height a card may use]: on phones and tablets the
+    // browser's own bars take part of the screen, so cards keep well inside it
+    const sizes = isMobile(page)
+      ? [[402, 874, 0.82], [375, 667, 0.82], [360, 740, 0.82], [440, 956, 0.82], [412, 915, 0.82]]
+      : [[1920, 908, 1], [1536, 730, 1], [1366, 657, 1], [1280, 720, 1], [1024, 768, 1], [768, 1024, 0.92], [834, 1194, 0.92]];
+    for (const [w, h, share] of sizes) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('./#projects');
+      for (const g of await page.locator('.px__grid').all()) expect(await g.evaluate((e) => e.scrollWidth - e.clientWidth), `sideways at ${w}×${h}`).toBeLessThanOrEqual(0);
+      await expect(page.locator('.px__swipe')).toHaveCount(0);
+      const heights = await page.locator('.px__card').evaluateAll((l) => l.map((c) => c.getBoundingClientRect().height));
+      const room = h * share;
+      for (const [i, ch] of heights.entries()) expect(ch, `card ${i + 1} at ${w}×${h}`).toBeLessThanOrEqual(room);
+    }
   });
 
   test('architecture without JavaScript: every stage reads in turn, with its list', async ({ browser }) => {

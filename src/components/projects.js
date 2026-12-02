@@ -49,14 +49,15 @@ const SAMPLES = {
               </div>`,
 };
 
-// the facts a project answers; the featured project shows all four, the others the essentials
+// the facts on a card: the featured project shows all four; the other company projects
+// say only what my part was (their status is in the card's top line, the rest in the case
+// study); the experiments need none (their group says how they were built, their summary
+// what they do, and the sample shows it). Short cards fit on any screen.
 const facts = (p, full) => {
-  const isCase = p.type === 'Company project';
-  const rows = isCase
-    ? (full
-      ? [['problem', 'Problem', p.problem], ['built', 'What I built', p.contribution], ['how', 'How it works', p.approach], ['results', 'Results', `${p.status ? `<span class="status">${p.status[1]}</span> ` : ''}${p.outcome}`]]
-      : [['built', 'My part', p.role + '.'], ['results', 'Result', `${p.status ? `<span class="status">${p.status[1]}</span> ` : ''}${p.outcome}`]])
-    : [['built', 'What I built', 'Built it myself, with AI as my co-developer at every step.'], ['how', 'How it works', p.sample === 'bug' ? 'In: a screenshot and a short description of an issue. Out: a structured bug report with title, steps, expected and actual result.' : 'In: existing code and the logic it should follow. Out: proposed changes, for a developer to review and apply.']];
+  if (p.type !== 'Company project') return '';
+  const rows = full
+    ? [['problem', 'Problem', p.problem], ['built', 'What I built', p.contribution], ['how', 'How it works', p.approach], ['results', 'Results', `${p.status ? `<span class="status">${p.status[1]}</span> ` : ''}${p.outcome}`]]
+    : [['built', 'My part', p.role + '.']];
   return `<dl class="px__facts">${rows.map(([k, t, v]) => `<div class="px__fact px__fact--${k}"><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 };
 
@@ -78,10 +79,10 @@ const card = (p, i) => {
             <p class="px__summary">${p.summary}</p>
             </div>
             ${facts(p, feature)}
-            <div class="px__tech">${isCase && feature ? (p.tech ? tags(p.tech) : '<span class="placeholder">Stack details not yet published</span>') : ''}${isCase && !feature && p.tech ? tags(p.tech.slice(0, 4)) : ''}<ul class="px__cats" aria-label="Categories">${p.categories.map((c) => `<li data-tone="${TONE[c]}">${CAT[c]}</li>`).join('')}</ul></div>
+            <div class="px__tech">${isCase && feature ? (p.tech ? tags(p.tech) : '<span class="placeholder">Stack details not yet published</span>') : ''}<ul class="px__cats" aria-label="Categories">${p.categories.map((c) => `<li data-tone="${TONE[c]}">${CAT[c]}</li>`).join('')}</ul></div>
             ${isCase ? `<div class="px__actions">
-              <a class="btn btn--primary px__go" href="${href}">Read the case study<span class="visually-hidden">: ${p.title}</span> ${icon('arrowRight', 'i-move')}</a>
-              <button class="demo-btn js-only" type="button" data-demo="${p.slug}" aria-haspopup="dialog">${icon('play')}<span>Watch walkthrough</span><span class="visually-hidden">: ${p.title}</span></button>
+              <a class="btn btn--primary px__go" href="${href}"><span class="px__long">Read the case study</span><span class="px__short">Case study</span><span class="visually-hidden">: ${p.title}</span> ${icon('arrowRight', 'i-move')}</a>
+              <button class="demo-btn js-only" type="button" data-demo="${p.slug}" aria-haspopup="dialog">${icon('play')}<span class="px__long">Watch walkthrough</span><span class="px__short">Walkthrough</span><span class="visually-hidden">: ${p.title}</span></button>
               <span class="demo-status" data-demo-status role="status"></span>
             </div>` : `<details class="disclosure px__sample">
               <summary>See a sample input and output<span class="visually-hidden">: ${p.title}</span></summary>
@@ -117,13 +118,13 @@ ${card(company[0], 0)}
         </div>
       </div>
       <div class="px__group" data-group>
-        <h3 class="px__group-h"><span class="label">More from Tata Technologies</span><span>Four more enterprise applications</span><span class="px__swipe" aria-hidden="true">Swipe ${icon('arrowRight')}</span></h3>
+        <h3 class="px__group-h"><span class="label">More from Tata Technologies</span><span>Four more enterprise applications</span></h3>
         <div class="px__grid px__grid--more">
 ${company.slice(1).map((p, i) => card(p, i + 1)).join('\n')}
         </div>
       </div>
       <div class="px__group px__lab" data-group>
-        <h3 class="px__group-h"><span class="label">The lab</span><span>AI-agent experiments, built with AI as co-developer</span><span class="px__swipe" aria-hidden="true">Swipe ${icon('arrowRight')}</span></h3>
+        <h3 class="px__group-h"><span class="label">The lab</span><span>AI-agent experiments, built with AI as co-developer</span></h3>
         <div class="px__grid px__grid--lab">
 ${lab.map((p, i) => card(p, i + company.length)).join('\n')}
         </div>

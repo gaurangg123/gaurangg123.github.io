@@ -15,7 +15,8 @@
 /* ---------- the gallery: three labelled groups ----------
    The featured project (illustration beside its headline, facts in a row beneath), an
    even grid of equal cards for the other company projects, and the lab. Every card uses
-   the same anatomy and the same media proportions; buttons line up along the bottom. */
+   the same anatomy and the same media proportions; buttons line up along the bottom.
+   Nothing scrolls sideways on any screen. */
 .px__group + .px__group { margin-top: clamp(36px, 4.5vw, 56px); }
 .px__group[hidden] { display: none; }
 .px__group-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); font: 400 var(--fs-small) / 1.4 var(--font-sans); color: var(--text-2); }
@@ -86,24 +87,40 @@
   .px--feature .px__facts { grid-column: 1 / -1; grid-row: 6; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 28px; padding: 22px 0 26px; }
 }
 @media (min-width: 900px) and (max-width: 1023.98px) { .px--feature .px__facts { grid-template-columns: 1fr 1fr; } }
-.px--lab .px__media { aspect-ratio: 16 / 9; }
-@media (min-width: 640px) { .px--lab .px__media { aspect-ratio: 2 / 1; } }
+.px--card .px__media, .px--lab .px__media { aspect-ratio: 2 / 1; }
 @media (max-width: 639.98px) { .px__media .sk-wrap { padding: 36px 4px 6px; } }
 
-/* small screens: the featured project stays whole; the others scroll sideways */
-.px__swipe { display: none; }
-@media (max-width: 899.98px) {
-  .px__grid--more, .px__grid--lab {
-    grid-auto-flow: column; grid-auto-columns: min(84%, 380px); align-items: stretch;
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 8px; scroll-padding-inline: var(--gutter);
-  }
-  .px__grid--more::-webkit-scrollbar, .px__grid--lab::-webkit-scrollbar { display: none; }
-  .px__grid--more .px__card, .px__grid--lab .px__card { scroll-snap-align: start; }
-  .px__swipe { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font: 500 0.6875rem / 1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
-  .px__swipe .ico { width: 13px; height: 13px; }
+/* tablets: two cards to a row. Phones: one card to a row, kept short enough to be seen
+   whole on the screen (the facts, the tools and the long sample live in the case study);
+   nothing scrolls sideways. */
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .px__grid--more, .px__grid--lab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
+/* tablets: the featured project's facts two by two, under a wider picture */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .px--feature .px__media { aspect-ratio: 5 / 2; }
+  .px--feature .px__facts { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+}
+/* smaller desktops: the featured project's four facts in a smaller size */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .px--feature .px__fact dd { font-size: 0.875rem; line-height: 1.5; }
+  .px--feature .px__facts { padding-block: 18px 20px; }
+}
+/* the buttons' short names on phones, so both sit on one line */
+.px__short { display: none; }
+@media (max-width: 639.98px) {
+  .px__grid { gap: 14px; }
+  .px__media { aspect-ratio: 2 / 1; }
+  .px--feature .px__facts, .px__tech .tags, .px__tech .placeholder { display: none; }
+  .px__body { gap: 12px; padding: 16px; }
+  .px__summary { font-size: 0.9375rem; }
+  .px__actions { gap: 8px; }
+  .px__actions { flex-wrap: nowrap; }
+  .px__actions .btn { min-height: 44px; padding-inline: 16px; font-size: 0.875rem; }
+  .px__actions .demo-btn { padding-right: 14px; }
+  .px__long { display: none; }
+  .px__short { display: inline; }
+}
 /* walkthrough button (opens the illustrative player) */
 .demo-btn {
   display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 6px;

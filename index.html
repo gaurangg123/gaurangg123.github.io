@@ -52,8 +52,8 @@
   });
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="assets/css/dataforge.css?v=1706a629e7" />
-<script src="assets/js/dataforge.js?v=faa26beb4f" defer></script>
+<link rel="stylesheet" href="assets/css/dataforge.css?v=8faaf5909c" />
+<script src="assets/js/dataforge.js?v=4a3bbb85c5" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://gaurangg123.github.io/portfoliowebiste/#person","name":"Gaurang Ashava","jobTitle":"GET – Data and AI Engineer","url":"https://gaurangg123.github.io/portfoliowebiste/","email":"mailto:gaurangashava@gmail.com","image":"https://gaurangg123.github.io/portfoliowebiste/assets/profile/gaurang.jpg","address":{"@type":"PostalAddress","addressLocality":"Pune","addressCountry":"IN"},"worksFor":{"@type":"Organization","name":"Tata Technologies"},"alumniOf":{"@type":"CollegeOrUniversity","name":"SRM Institute of Science and Technology"},"hasCredential":[{"@type":"EducationalOccupationalCredential","name":"Snowflake foundational badges"},{"@type":"EducationalOccupationalCredential","name":"Snowflake Ascent"}],"knowsAbout":["Data Engineering","AI & Machine Learning","Intelligent Automation","Analytics & Visualization"],"sameAs":["https://www.linkedin.com/in/gaurang-ashava/","https://github.com/gaurangg123"]},{"@type":"WebSite","@id":"https://gaurangg123.github.io/portfoliowebiste/#website","url":"https://gaurangg123.github.io/portfoliowebiste/","name":"DataForge — Gaurang Ashava","inLanguage":"en-IN","author":{"@id":"https://gaurangg123.github.io/portfoliowebiste/#person"}}]}</script>
 </head>
 <body class="page-home">
@@ -696,199 +696,122 @@
   </div>
 </section>
 
-<section class="section section--slant arch screen" id="architecture" aria-labelledby="architecture-title">
-  <div class="container">
-    <header class="sec-head sec-head--split" data-reveal>
-      <p class="sec-head__label"><b>07</b><span aria-hidden="true">//</span><span>Interactive data architecture</span></p>
+<section class="section section--slant arch" id="architecture" aria-labelledby="architecture-title">
+  <div class="container arch__scrolly" data-scrolly>
+    <div class="arch__text">
+      <header class="sec-head" data-reveal>
+      <p class="sec-head__label"><b>07</b><span aria-hidden="true">//</span><span>Data architecture</span></p>
       <h2 class="sec-head__title" id="architecture-title">From raw data to <em>decisions.</em></h2>
       <p class="sec-head__lede">An illustrative view of how data engineering, AI and automation can work together to transform raw information into actionable insights. It is a reference model, not the architecture of any single project.</p>
     </header>
-    <div class="arch__frame" data-reveal>
-      <div class="stepper stepper--journey" data-stepper data-label="Architecture stages" style="--n:7">
-      <div class="stepper__track" aria-hidden="true"><span class="stepper__fill"></span><span class="stepper__pulse"></span></div>
-      <div class="stepper__step" style="--c:1" data-tone="cyan">
-        <h3 class="stepper__h">
-          <button class="stepper__node" type="button" id="arch-tab-sources" aria-controls="arch-panel-sources" aria-expanded="true">
-            <span class="stepper__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span>
-            <span class="stepper__num">01</span>
-            <span class="stepper__name">Data Sources</span>
-            <span class="stepper__short">Databases, spreadsheets, documents</span>
-          </button>
-        </h3>
-        <div class="stepper__panel" id="arch-panel-sources">
-          <div class="arch-panel">
-            <div class="arch-panel__art"><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><g class="sc-box"><path d="M27 40v30a17 5.666666666666667 0 0 0 34 0v-30"/><ellipse cx="44" cy="40" rx="17" ry="5.666666666666667"/></g><g class="sc-box"><path d="M92 24h30l12 12v40h-42z"/></g><path class="sc-soft" d="M100 40h24"/><path class="sc-soft" d="M100 50h18"/><path class="sc-soft" d="M100 60h26"/><g class="sc-box"><rect x="150" y="28" width="58" height="44" rx="6"/></g><path class="sc-soft" d="M150 42h58M150 56h58M170 28v44M189 28v44"/>
+      <ol class="arch__steps">
+        <li class="arch__step" id="arch-sources" data-step data-name="Data Sources" data-short="Databases, spreadsheets, documents" data-tone="cyan" tabindex="-1">
+          <p class="arch__num"><b>01</b> / 07</p>
+          <h3 class="arch__name">Data Sources</h3>
+          <p class="arch__does">Where data originates: operational databases, spreadsheets, documents and application APIs. Each source has its own shape, schedule and quality.</p>
+          <div class="arch__meta">
+            <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Microsoft SQL Server</li><li class="tag tag--tone">Excel workbooks</li><li class="tag tag--tone">Documents &amp; PDFs</li><li class="tag tag--tone">APIs</li></ul></div>
+            <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">SQL Server environments as the migration source</a></li><li><a href="work/business-sheet/">Excel reporting data behind Business Sheet</a></li><li><a href="work/contract-intelligence/">Uploaded contracts in Contract Intelligence</a></li></ul></div>
+          </div>
+        </li>
+        <li class="arch__step" id="arch-ingestion" data-step data-name="Data Ingestion" data-short="Bringing data in" data-tone="blue" tabindex="-1">
+          <p class="arch__num"><b>02</b> / 07</p>
+          <h3 class="arch__name">Data Ingestion</h3>
+          <p class="arch__does">Brings data from the sources into the platform, in batches or on demand, keeping track of what arrived and when.</p>
+          <div class="arch__meta">
+            <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Azure Data Factory</li><li class="tag tag--tone">Python</li><li class="tag tag--tone">API Integrations</li><li class="tag tag--tone">File uploads</li></ul></div>
+            <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">Extraction from SQL Server, with Azure Data Factory as supporting infrastructure</a></li></ul></div>
+          </div>
+        </li>
+        <li class="arch__step" id="arch-processing" data-step data-name="Data Processing" data-short="Clean, transform, validate" data-tone="blue" tabindex="-1">
+          <p class="arch__num"><b>03</b> / 07</p>
+          <h3 class="arch__name">Data Processing</h3>
+          <p class="arch__does">Cleans, transforms and validates data so that what reaches the warehouse is consistent and can be trusted.</p>
+          <div class="arch__meta">
+            <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Databricks</li><li class="tag tag--tone">Python</li><li class="tag tag--tone">SQL</li><li class="tag tag--tone">ETL / ELT</li></ul></div>
+            <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">Transform and validate stages before loading</a></li></ul></div>
+          </div>
+        </li>
+        <li class="arch__step" id="arch-warehouse" data-step data-name="Data Warehouse" data-short="One governed store" data-tone="cyan" tabindex="-1">
+          <p class="arch__num"><b>04</b> / 07</p>
+          <h3 class="arch__name">Data Warehouse</h3>
+          <p class="arch__does">Central, modelled storage that analytics and AI read from: one governed place instead of many copies.</p>
+          <div class="arch__meta">
+            <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Snowflake</li><li class="tag tag--tone">Data Warehousing</li><li class="tag tag--tone">Data Pipelines</li></ul></div>
+            <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">Snowflake as the migration’s cloud data warehouse</a></li></ul></div>
+          </div>
+        </li>
+        <li class="arch__step" id="arch-ai" data-step data-name="AI / ML Layer" data-short="Read, match, extract, answer" data-tone="violet" tabindex="-1">
+          <p class="arch__num"><b>05</b> / 07</p>
+          <h3 class="arch__name">AI / ML Layer</h3>
+          <p class="arch__does">Models that read, compare, extract and answer: language models with retrieval, agents and evaluation, kept reviewable by people.</p>
+          <div class="arch__meta">
+            <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Large Language Models</li><li class="tag tag--tone">Retrieval-Augmented Generation</li><li class="tag tag--tone">Machine Learning</li><li class="tag tag--tone">AI Agents</li><li class="tag tag--tone">Model Evaluation</li></ul></div>
+            <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/contract-intelligence/">Clause, obligation and key-detail extraction</a></li><li><a href="work/resume-matching/">Candidate profiles compared with role requirements</a></li><li><a href="work/knowledge-portal/">The Knowledge Portal’s AI chatbot</a></li></ul></div>
+          </div>
+        </li>
+        <li class="arch__step" id="arch-automation" data-step data-name="Automation" data-short="Act on the results" data-tone="green" tabindex="-1">
+          <p class="arch__num"><b>06</b> / 07</p>
+          <h3 class="arch__name">Automation</h3>
+          <p class="arch__does">Workflows, integrations and agents that act on the results, so people review outcomes instead of repeating steps.</p>
+          <div class="arch__meta">
+            <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Workflow Automation</li><li class="tag tag--tone">AI Agents</li><li class="tag tag--tone">API Integrations</li><li class="tag tag--tone">Process Automation</li></ul></div>
+            <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/knowledge-portal/">Requests routed through an approval queue</a></li><li><a href="work/business-sheet/">Charts generated in one action instead of by hand</a></li><li><a href="#projects">AI agents for bug reports and code adaptation</a></li></ul></div>
+          </div>
+        </li>
+        <li class="arch__step" id="arch-bi" data-step data-name="Analytics &amp; BI" data-short="Decisions and insight" data-tone="amber" tabindex="-1">
+          <p class="arch__num"><b>07</b> / 07</p>
+          <h3 class="arch__name">Analytics &amp; BI</h3>
+          <p class="arch__does">Dashboards, comparisons and explanations that turn the processed data into decisions.</p>
+          <div class="arch__meta">
+            <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Power BI</li><li class="tag tag--tone">Tableau</li><li class="tag tag--tone">DAX</li><li class="tag tag--tone">Business Intelligence</li><li class="tag tag--tone">Data Storytelling</li></ul></div>
+            <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/business-sheet/">Financial-year comparisons with a metrics chatbot</a></li><li><a href="work/data-migration/">Dashboards migrated with their underlying data sources</a></li></ul></div>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div class="arch__stage">
+      <div class="arch__panel" data-tone="cyan" data-scrolly-panel>
+        <nav class="arch__nav" aria-label="Architecture stages">
+          <ol class="arch__list">
+            <li data-tone="cyan"><a class="arch__node" href="#arch-sources" data-step-link aria-current="step"><span class="arch__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span><span class="arch__node-name">Data Sources</span></a></li>
+            <li data-tone="blue"><a class="arch__node" href="#arch-ingestion" data-step-link><span class="arch__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M3 15h4l2 3h6l2-3h4v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="arch__node-name">Data Ingestion</span></a></li>
+            <li data-tone="blue"><a class="arch__node" href="#arch-processing" data-step-link><span class="arch__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></span><span class="arch__node-name">Data Processing</span></a></li>
+            <li data-tone="cyan"><a class="arch__node" href="#arch-warehouse" data-step-link><span class="arch__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span><span class="arch__node-name">Data Warehouse</span></a></li>
+            <li data-tone="violet"><a class="arch__node" href="#arch-ai" data-step-link><span class="arch__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="1.6"/><circle cx="20" cy="6" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="18" r="1.6"/><path d="m5.4 7 4.1 3.2M18.6 7l-4.1 3.2M5.4 17l4.1-3.2M18.6 17l-4.1-3.2"/></svg></span><span class="arch__node-name">AI / ML Layer</span></a></li>
+            <li data-tone="green"><a class="arch__node" href="#arch-automation" data-step-link><span class="arch__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4.5a3 3 0 0 1 3 3V14"/><path d="m15 11.5 2.5 2.5 2.5-2.5"/></svg></span><span class="arch__node-name">Automation</span></a></li>
+            <li data-tone="amber"><a class="arch__node" href="#arch-bi" data-step-link><span class="arch__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg></span><span class="arch__node-name">Analytics &amp; BI</span></a></li>
+          </ol>
+          <span class="arch__line" aria-hidden="true"><i></i></span>
+        </nav>
+        <div class="arch__view" aria-hidden="true">
+          <p class="arch__count"><b data-step-count>01</b> / 07</p>
+          <div class="arch__scenes">
+            <div class="arch__scene is-on" data-tone="cyan" data-scene><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><g class="sc-box"><path d="M27 40v30a17 5.666666666666667 0 0 0 34 0v-30"/><ellipse cx="44" cy="40" rx="17" ry="5.666666666666667"/></g><g class="sc-box"><path d="M92 24h30l12 12v40h-42z"/></g><path class="sc-soft" d="M100 40h24"/><path class="sc-soft" d="M100 50h18"/><path class="sc-soft" d="M100 60h26"/><g class="sc-box"><rect x="150" y="28" width="58" height="44" rx="6"/></g><path class="sc-soft" d="M150 42h58M150 56h58M170 28v44M189 28v44"/>
     <text class="sc-t" x="44" y="100" text-anchor="middle">SQL</text><text class="sc-t" x="113" y="100" text-anchor="middle">DOCS</text><text class="sc-t" x="179" y="100" text-anchor="middle">SHEETS</text>
     <path class="sc-tone sc-draw" d="M44 112c0 18 76 10 76 24M113 112v24M179 112c0 18-59 10-59 24"/></svg></div>
-            <div class="arch-panel__main">
-              <p class="label arch-panel__step">Stage 01 of 07</p>
-              <p class="arch-panel__does">Where data originates: operational databases, spreadsheets, documents and application APIs. Each source has its own shape, schedule and quality.</p>
-              <div class="arch-panel__cols">
-                <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Microsoft SQL Server</li><li class="tag tag--tone">Excel workbooks</li><li class="tag tag--tone">Documents &amp; PDFs</li><li class="tag tag--tone">APIs</li></ul></div>
-                <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">SQL Server environments as the migration source</a></li><li><a href="work/business-sheet/">Excel reporting data behind Business Sheet</a></li><li><a href="work/contract-intelligence/">Uploaded contracts in Contract Intelligence</a></li></ul></div>
-                <div><p class="label">Connects</p><p class="arch-links"><span>The starting point: where data comes from</span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>Feeds <b>Data Ingestion</b></span></span></p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="stepper__step" style="--c:2" data-tone="blue">
-        <h3 class="stepper__h">
-          <button class="stepper__node" type="button" id="arch-tab-ingestion" aria-controls="arch-panel-ingestion" aria-expanded="false">
-            <span class="stepper__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M3 15h4l2 3h6l2-3h4v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
-            <span class="stepper__num">02</span>
-            <span class="stepper__name">Data Ingestion</span>
-            <span class="stepper__short">Bringing data in</span>
-          </button>
-        </h3>
-        <div class="stepper__panel" id="arch-panel-ingestion">
-          <div class="arch-panel">
-            <div class="arch-panel__art"><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><path class="sc-tone sc-draw" d="M20 30C80 30 90 75 140 75"/><path class="sc-tone sc-draw" d="M20 75C80 75 90 75 140 75"/><path class="sc-tone sc-draw" d="M20 120C80 120 90 75 140 75"/>
+            <div class="arch__scene" data-tone="blue" data-scene><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><path class="sc-tone sc-draw" d="M20 30C80 30 90 75 140 75"/><path class="sc-tone sc-draw" d="M20 75C80 75 90 75 140 75"/><path class="sc-tone sc-draw" d="M20 120C80 120 90 75 140 75"/>
     <path class="sc-tone-fill" d="M140 50h40l20 25-20 25h-40z"/><path class="sc-tone" d="M200 75h22"/>
     <circle class="sc-dot" cx="20" cy="30" r="5"/><circle class="sc-dot" cx="20" cy="75" r="5"/><circle class="sc-dot" cx="20" cy="120" r="5"/></svg></div>
-            <div class="arch-panel__main">
-              <p class="label arch-panel__step">Stage 02 of 07</p>
-              <p class="arch-panel__does">Brings data from the sources into the platform, in batches or on demand, keeping track of what arrived and when.</p>
-              <div class="arch-panel__cols">
-                <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Azure Data Factory</li><li class="tag tag--tone">Python</li><li class="tag tag--tone">API Integrations</li><li class="tag tag--tone">File uploads</li></ul></div>
-                <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">Extraction from SQL Server, with Azure Data Factory as supporting infrastructure</a></li></ul></div>
-                <div><p class="label">Connects</p><p class="arch-links"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Receives from <b>Data Sources</b></span></span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>Feeds <b>Data Processing</b></span></span></p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="stepper__step" style="--c:3" data-tone="blue">
-        <h3 class="stepper__h">
-          <button class="stepper__node" type="button" id="arch-tab-processing" aria-controls="arch-panel-processing" aria-expanded="false">
-            <span class="stepper__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></span>
-            <span class="stepper__num">03</span>
-            <span class="stepper__name">Data Processing</span>
-            <span class="stepper__short">Clean, transform, validate</span>
-          </button>
-        </h3>
-        <div class="stepper__panel" id="arch-panel-processing">
-          <div class="arch-panel">
-            <div class="arch-panel__art"><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><circle class="sc-box" cx="26" cy="38" r="7"/><circle class="sc-box" cx="40" cy="62" r="7"/><circle class="sc-box" cx="22" cy="84" r="7"/><circle class="sc-box" cx="44" cy="104" r="7"/><circle class="sc-box" cx="30" cy="122" r="7"/>
+            <div class="arch__scene" data-tone="blue" data-scene><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><circle class="sc-box" cx="26" cy="38" r="7"/><circle class="sc-box" cx="40" cy="62" r="7"/><circle class="sc-box" cx="22" cy="84" r="7"/><circle class="sc-box" cx="44" cy="104" r="7"/><circle class="sc-box" cx="30" cy="122" r="7"/>
     <path class="sc-tone-fill" d="M80 30h80l-28 44v40l-24 10V74z"/>
     <rect class="sc-tone-fill" x="186" y="48" width="34" height="11" rx="3"/><rect class="sc-tone-fill" x="186" y="64" width="34" height="11" rx="3"/><rect class="sc-tone-fill" x="186" y="80" width="34" height="11" rx="3"/><rect class="sc-tone-fill" x="186" y="96" width="34" height="11" rx="3"/>
     <path class="sc-tone sc-draw" d="M54 75h22M164 75h18"/></svg></div>
-            <div class="arch-panel__main">
-              <p class="label arch-panel__step">Stage 03 of 07</p>
-              <p class="arch-panel__does">Cleans, transforms and validates data so that what reaches the warehouse is consistent and can be trusted.</p>
-              <div class="arch-panel__cols">
-                <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Databricks</li><li class="tag tag--tone">Python</li><li class="tag tag--tone">SQL</li><li class="tag tag--tone">ETL / ELT</li></ul></div>
-                <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">Transform and validate stages before loading</a></li></ul></div>
-                <div><p class="label">Connects</p><p class="arch-links"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Receives from <b>Data Ingestion</b></span></span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>Feeds <b>Data Warehouse</b></span></span></p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="stepper__step" style="--c:4" data-tone="cyan">
-        <h3 class="stepper__h">
-          <button class="stepper__node" type="button" id="arch-tab-warehouse" aria-controls="arch-panel-warehouse" aria-expanded="false">
-            <span class="stepper__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>
-            <span class="stepper__num">04</span>
-            <span class="stepper__name">Data Warehouse</span>
-            <span class="stepper__short">One governed store</span>
-          </button>
-        </h3>
-        <div class="stepper__panel" id="arch-panel-warehouse">
-          <div class="arch-panel">
-            <div class="arch-panel__art"><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><path class="sc-tone-fill" d="M120 30l70 22-70 22-70-22z"/><path class="sc-box" d="M120 56l70 22-70 22-70-22z"/><path class="sc-box" d="M120 82l70 22-70 22-70-22z"/>
+            <div class="arch__scene" data-tone="cyan" data-scene><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><path class="sc-tone-fill" d="M120 30l70 22-70 22-70-22z"/><path class="sc-box" d="M120 56l70 22-70 22-70-22z"/><path class="sc-box" d="M120 82l70 22-70 22-70-22z"/>
     <path class="sc-tone sc-draw" d="M50 52v52l70 22 70-22V52"/></svg></div>
-            <div class="arch-panel__main">
-              <p class="label arch-panel__step">Stage 04 of 07</p>
-              <p class="arch-panel__does">Central, modelled storage that analytics and AI read from: one governed place instead of many copies.</p>
-              <div class="arch-panel__cols">
-                <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Snowflake</li><li class="tag tag--tone">Data Warehousing</li><li class="tag tag--tone">Data Pipelines</li></ul></div>
-                <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/data-migration/">Snowflake as the migration’s cloud data warehouse</a></li></ul></div>
-                <div><p class="label">Connects</p><p class="arch-links"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Receives from <b>Data Processing</b></span></span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>Feeds <b>AI / ML Layer</b></span></span></p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="stepper__step" style="--c:5" data-tone="violet">
-        <h3 class="stepper__h">
-          <button class="stepper__node" type="button" id="arch-tab-ai" aria-controls="arch-panel-ai" aria-expanded="false">
-            <span class="stepper__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="1.6"/><circle cx="20" cy="6" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="18" r="1.6"/><path d="m5.4 7 4.1 3.2M18.6 7l-4.1 3.2M5.4 17l4.1-3.2M18.6 17l-4.1-3.2"/></svg></span>
-            <span class="stepper__num">05</span>
-            <span class="stepper__name">AI / ML Layer</span>
-            <span class="stepper__short">Read, match, extract, answer</span>
-          </button>
-        </h3>
-        <div class="stepper__panel" id="arch-panel-ai">
-          <div class="arch-panel">
-            <div class="arch-panel__art"><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><path class="sc-edge" d="M40 40L120 30"/><path class="sc-edge" d="M40 40L120 60"/><path class="sc-edge" d="M40 40L120 90"/><path class="sc-edge" d="M40 40L120 120"/><path class="sc-edge" d="M40 75L120 30"/><path class="sc-edge" d="M40 75L120 60"/><path class="sc-edge" d="M40 75L120 90"/><path class="sc-edge" d="M40 75L120 120"/><path class="sc-edge" d="M40 110L120 30"/><path class="sc-edge" d="M40 110L120 60"/><path class="sc-edge" d="M40 110L120 90"/><path class="sc-edge" d="M40 110L120 120"/><path class="sc-edge" d="M120 30L200 55"/><path class="sc-edge" d="M120 30L200 95"/><path class="sc-edge" d="M120 60L200 55"/><path class="sc-edge" d="M120 60L200 95"/><path class="sc-edge" d="M120 90L200 55"/><path class="sc-edge" d="M120 90L200 95"/><path class="sc-edge" d="M120 120L200 55"/><path class="sc-edge" d="M120 120L200 95"/><circle class="sc-box" cx="40" cy="40" r="9"/><circle class="sc-box" cx="40" cy="75" r="9"/><circle class="sc-box" cx="40" cy="110" r="9"/><circle class="sc-tone-fill" cx="120" cy="30" r="9"/><circle class="sc-tone-fill" cx="120" cy="60" r="9"/><circle class="sc-tone-fill" cx="120" cy="90" r="9"/><circle class="sc-tone-fill" cx="120" cy="120" r="9"/><circle class="sc-box" cx="200" cy="55" r="9"/><circle class="sc-box" cx="200" cy="95" r="9"/>
+            <div class="arch__scene" data-tone="violet" data-scene><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><path class="sc-edge" d="M40 40L120 30"/><path class="sc-edge" d="M40 40L120 60"/><path class="sc-edge" d="M40 40L120 90"/><path class="sc-edge" d="M40 40L120 120"/><path class="sc-edge" d="M40 75L120 30"/><path class="sc-edge" d="M40 75L120 60"/><path class="sc-edge" d="M40 75L120 90"/><path class="sc-edge" d="M40 75L120 120"/><path class="sc-edge" d="M40 110L120 30"/><path class="sc-edge" d="M40 110L120 60"/><path class="sc-edge" d="M40 110L120 90"/><path class="sc-edge" d="M40 110L120 120"/><path class="sc-edge" d="M120 30L200 55"/><path class="sc-edge" d="M120 30L200 95"/><path class="sc-edge" d="M120 60L200 55"/><path class="sc-edge" d="M120 60L200 95"/><path class="sc-edge" d="M120 90L200 55"/><path class="sc-edge" d="M120 90L200 95"/><path class="sc-edge" d="M120 120L200 55"/><path class="sc-edge" d="M120 120L200 95"/><circle class="sc-box" cx="40" cy="40" r="9"/><circle class="sc-box" cx="40" cy="75" r="9"/><circle class="sc-box" cx="40" cy="110" r="9"/><circle class="sc-tone-fill" cx="120" cy="30" r="9"/><circle class="sc-tone-fill" cx="120" cy="60" r="9"/><circle class="sc-tone-fill" cx="120" cy="90" r="9"/><circle class="sc-tone-fill" cx="120" cy="120" r="9"/><circle class="sc-box" cx="200" cy="55" r="9"/><circle class="sc-box" cx="200" cy="95" r="9"/>
     <path class="sc-tone sc-draw" d="M40 75 120 60 200 55"/></svg></div>
-            <div class="arch-panel__main">
-              <p class="label arch-panel__step">Stage 05 of 07</p>
-              <p class="arch-panel__does">Models that read, compare, extract and answer: language models with retrieval, agents and evaluation, kept reviewable by people.</p>
-              <div class="arch-panel__cols">
-                <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Large Language Models</li><li class="tag tag--tone">Retrieval-Augmented Generation</li><li class="tag tag--tone">Machine Learning</li><li class="tag tag--tone">AI Agents</li><li class="tag tag--tone">Model Evaluation</li></ul></div>
-                <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/contract-intelligence/">Clause, obligation and key-detail extraction</a></li><li><a href="work/resume-matching/">Candidate profiles compared with role requirements</a></li><li><a href="work/knowledge-portal/">The Knowledge Portal’s AI chatbot</a></li></ul></div>
-                <div><p class="label">Connects</p><p class="arch-links"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Receives from <b>Data Warehouse</b></span></span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>Feeds <b>Automation</b></span></span></p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="stepper__step" style="--c:6" data-tone="green">
-        <h3 class="stepper__h">
-          <button class="stepper__node" type="button" id="arch-tab-automation" aria-controls="arch-panel-automation" aria-expanded="false">
-            <span class="stepper__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4.5a3 3 0 0 1 3 3V14"/><path d="m15 11.5 2.5 2.5 2.5-2.5"/></svg></span>
-            <span class="stepper__num">06</span>
-            <span class="stepper__name">Automation</span>
-            <span class="stepper__short">Act on the results</span>
-          </button>
-        </h3>
-        <div class="stepper__panel" id="arch-panel-automation">
-          <div class="arch-panel">
-            <div class="arch-panel__art"><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><rect class="sc-box" x="16" y="58" width="50" height="34" rx="9"/><circle class="sc-tone-fill" cx="120" cy="75" r="22"/><path class="sc-tone" d="M120 63v24M108 75h24"/>
+            <div class="arch__scene" data-tone="green" data-scene><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><rect class="sc-box" x="16" y="58" width="50" height="34" rx="9"/><circle class="sc-tone-fill" cx="120" cy="75" r="22"/><path class="sc-tone" d="M120 63v24M108 75h24"/>
     <rect class="sc-tone-fill" x="174" y="28" width="50" height="30" rx="9"/><rect class="sc-tone-fill" x="174" y="92" width="50" height="30" rx="9"/>
     <path class="sc-tone sc-draw" d="M66 75h32M142 75c14 0 16-32 32-32M142 75c14 0 16 32 32 32"/><path class="sc-tone" d="m185 43 5 5 9-9M185 107l5 5 9-9"/></svg></div>
-            <div class="arch-panel__main">
-              <p class="label arch-panel__step">Stage 06 of 07</p>
-              <p class="arch-panel__does">Workflows, integrations and agents that act on the results, so people review outcomes instead of repeating steps.</p>
-              <div class="arch-panel__cols">
-                <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Workflow Automation</li><li class="tag tag--tone">AI Agents</li><li class="tag tag--tone">API Integrations</li><li class="tag tag--tone">Process Automation</li></ul></div>
-                <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/knowledge-portal/">Requests routed through an approval queue</a></li><li><a href="work/business-sheet/">Charts generated in one action instead of by hand</a></li><li><a href="#projects">AI agents for bug reports and code adaptation</a></li></ul></div>
-                <div><p class="label">Connects</p><p class="arch-links"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Receives from <b>AI / ML Layer</b></span></span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>Feeds <b>Analytics &amp; BI</b></span></span></p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="stepper__step" style="--c:7" data-tone="amber">
-        <h3 class="stepper__h">
-          <button class="stepper__node" type="button" id="arch-tab-bi" aria-controls="arch-panel-bi" aria-expanded="false">
-            <span class="stepper__dot" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg></span>
-            <span class="stepper__num">07</span>
-            <span class="stepper__name">Analytics &amp; BI</span>
-            <span class="stepper__short">Decisions and insight</span>
-          </button>
-        </h3>
-        <div class="stepper__panel" id="arch-panel-bi">
-          <div class="arch-panel">
-            <div class="arch-panel__art"><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><rect class="sc-box" x="16" y="16" width="208" height="118" rx="10"/>
+            <div class="arch__scene" data-tone="amber" data-scene><svg class="scene" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><rect class="sc-box" x="16" y="16" width="208" height="118" rx="10"/>
     <rect class="sc-bar" x="34" y="80" width="13" height="38" rx="2"/><rect class="sc-bar" x="56" y="66" width="13" height="52" rx="2"/><rect class="sc-bar" x="78" y="72" width="13" height="46" rx="2"/><rect class="sc-bar" x="100" y="52" width="13" height="66" rx="2"/><rect class="sc-bar" x="122" y="44" width="13" height="74" rx="2"/><rect class="sc-bar" x="144" y="48" width="13" height="70" rx="2"/><rect class="sc-tone-fill" x="166" y="30" width="13" height="88" rx="2"/>
     <path class="sc-tone sc-draw" d="M40 74 62 64 84 70 106 50 128 44 150 48 172 30"/>
     <rect class="sc-chip-r" x="176" y="26" width="38" height="20" rx="6"/></svg></div>
-            <div class="arch-panel__main">
-              <p class="label arch-panel__step">Stage 07 of 07</p>
-              <p class="arch-panel__does">Dashboards, comparisons and explanations that turn the processed data into decisions.</p>
-              <div class="arch-panel__cols">
-                <div><p class="label">Technologies</p><ul class="tags"><li class="tag tag--tone">Power BI</li><li class="tag tag--tone">Tableau</li><li class="tag tag--tone">DAX</li><li class="tag tag--tone">Business Intelligence</li><li class="tag tag--tone">Data Storytelling</li></ul></div>
-                <div><p class="label">Where it shows up</p><ul class="arch-uses"><li><a href="work/business-sheet/">Financial-year comparisons with a metrics chatbot</a></li><li><a href="work/data-migration/">Dashboards migrated with their underlying data sources</a></li></ul></div>
-                <div><p class="label">Connects</p><p class="arch-links"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Receives from <b>Automation</b></span></span><span>The end of the flow: decisions and action</span></p></div>
-              </div>
-            </div>
           </div>
+          <p class="arch__caption"><b data-step-name>Data Sources</b><span data-step-short>Databases, spreadsheets, documents</span></p>
         </div>
       </div>
-    </div>
     </div>
   </div>
 </section>

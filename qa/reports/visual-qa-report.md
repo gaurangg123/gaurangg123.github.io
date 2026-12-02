@@ -119,6 +119,15 @@ Rendered-page inspection of the production build, served the way GitHub Pages se
 
 Phone homepage: 17,800px → 16,800px.
 
+## Scrollytelling: the data architecture
+
+| # | Change |
+| --- | --- |
+| 57 | The architecture is now told by scrolling. Its seven stages' words scroll on the left; on the right a picture of the flow stays pinned: the stage list lights up to the stage being read, a line fills to it with a packet travelling along, and the stage's drawing takes the frame. The picture fits the screen from 1920×1080 down to 1280×720, and every stage, including the last, is read while it is pinned. |
+| 58 | Phones: the picture becomes a slim bar pinned at the top (the seven stages as dots, the current stage's name), beside the menu button; the words scroll beneath. |
+| 59 | Selecting a stage in the list scrolls to its words and moves focus there. Without JavaScript the stages read in turn with the list beside them; under reduced motion the picture changes without animating. |
+| 60 | Simpler underneath: the click-through stepper, its script and styles, the old workflow styles and five unused drawings are gone; one component and one small script replace them. |
+
 ## Automated layout checks (final run)
 
 **9 / 9 viewports clean** (1920×1080 down to 360×800). The checks found no horizontal overflow, nothing past the edge (the intentional sideways rows excepted), no clipped controls, no broken images, no targets under 24px and no console errors. Details are in `qa/screenshots/layout-checks.json`.

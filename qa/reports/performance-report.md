@@ -10,8 +10,8 @@
 
 | Page | Form factor | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage | Mobile | **92** | **100** | **100** | **100** | 1.4 s | 2.0 s | 310 ms | 0 |
-| Homepage | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.5 s | 0 ms | 0 |
+| Homepage | Mobile | **96** | **100** | **100** | **100** | 1.4 s | 2.0 s | 190 ms | 0 |
+| Homepage | Desktop | **100** | **100** | **100** | **100** | 0.4 s | 0.5 s | 0 ms | 0 |
 | Query the Engineer | Mobile | **99** | **100** | **100** | **100** | 1.2 s | 2.0 s | 30 ms | 0 |
 | Query the Engineer | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
 | Business Sheet case study | Mobile | **99** | **100** | **100** | **100** | 1.4 s | 1.8 s | 0 ms | 0 |
@@ -92,3 +92,5 @@ The other moving parts are limited the same way:
 - The ribbon of tools pauses on hover and is still under reduced motion.
 - The theme toggle redraws the lattice once with the new colours when it is not animating.
 - Reveals use opacity and transform only, and their classes are removed once settled.
+
+**Scrollytelling cost:** the architecture follows the scroll with one listener, throttled to one measurement per frame; changing stage only toggles classes and one custom property. The pinned picture animates transform, opacity and a line's height only.

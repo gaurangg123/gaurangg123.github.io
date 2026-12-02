@@ -120,7 +120,7 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 
 **Disciplines, workflow and architecture:** edit `src/data/domains.js`, `src/data/workflow.js` and `src/data/architecture.js`.
 
-- The architecture is told by scrolling (scrollytelling, `src/components/architecture.js` and `src/scripts/scrolly.js`): the seven stages' words scroll, and a picture of the flow stays pinned beside them, following the stage being read (the stage list lights up to it and its drawing takes the stage). On phones the picture becomes a slim bar pinned at the top: the stages as dots and the current stage's name. Selecting a stage in the list scrolls to its words. Without JavaScript the stages read in turn, with the list beside them.
+- The architecture is told by scrolling (scrollytelling, `src/components/architecture.js` and `src/scripts/scrolly.js`): the seven stages' words scroll, and a picture of the flow stays pinned beside them, following the stage being read (the stage list lights up to it and its drawing takes the stage). On phones the picture is a card pinned at the top: the stage number and name, its drawing, and the stages as dots; the words scroll beneath, and the reading line sits just below the card. Selecting a stage in the list scrolls to its words. Without JavaScript the stages read in turn, with the list beside them.
 - Discipline tool lists are fixed by a unit test; change them there too.
 - Each workflow stage's example must link a documented case study. The workflow describes an approach, not a claim that every activity happened on every project.
 - The architecture `uses` entries link stages to documented work; it is a reference model, not one project's architecture.
@@ -142,6 +142,8 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 - Three soft fields of colour (`.glow`, in `navigation.js` and `base.css`) drift as the page is read (`--p`) and change mood with the section on screen (`data-at`), in both themes. The page colour lives on `<html>`, so nothing on `<body>` paints over them.
 
 **Project schematics:** each project's card and case-study cover is an inline SVG line drawing from `src/components/schematics.js`, built from what the project page says it does. There are no screenshots, figures or scores. The drawings take the theme's colours and the card's tone, and move only while on screen and when motion is allowed (`src/scripts/schematics.js`). The old WebP covers in `assets/projects/` are used only for search engines' structured data.
+
+**Project cards:** nothing scrolls sideways on any screen: one card to a row on phones, two on tablets and wider. Cards are kept short enough to be seen whole on the screen (checked from iPhone SE to 1920×1080): the company cards say what my part was, with the full story in the case study; on phones the buttons use short names ("Case study", "Walkthrough") so both sit on one line.
 
 **Query the Engineer** (`/query-engineer/`) is a transparent, local assistant, not an AI chatbot. It has no model, no API and no network calls.
 - **The console:** a bar with the way back and Clear. Before the first question, only the title, one line and the command line, centred; no suggested questions. Once a conversation starts, the title shrinks to one line above the transcript. Answers keep to a readable width (720px). On desktop, an instrument core turns beside it, faster while an answer is looked up, with a readout of the visitor's own question count. A grid floor recedes beneath.

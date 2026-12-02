@@ -763,10 +763,24 @@
       if (short) short.textContent = steps[i].getAttribute('data-short') || '';
     };
 
+    /* the reading line: the middle of the screen, or just below the picture when it is
+       pinned above the words (phones) */
+    var stacked = function () {
+      if (!panel) return false;
+      var pr = panel.getBoundingClientRect(), sr = steps[0].getBoundingClientRect();
+      return pr.left < sr.right && pr.right > sr.left;
+    };
+    /** @param {boolean} [pinned] where the line will be once the picture is pinned */
+    var lineAt = function (pinned) {
+      if (!stacked() || !panel) return window.innerHeight * 0.5;
+      var stage = /** @type {HTMLElement} */ (panel.parentElement);
+      var bottom = pinned ? (parseFloat(getComputedStyle(stage).top) || 0) + stage.offsetHeight : panel.getBoundingClientRect().bottom;
+      return Math.max(bottom + 72, window.innerHeight * 0.45);
+    };
     var queued = false;
     var measure = function () {
       queued = false;
-      var line = window.innerHeight * 0.5, at = 0;
+      var line = lineAt(), at = 0;
       for (var k = 0; k < n; k++) if (steps[k].getBoundingClientRect().top <= line) at = k;
       set(at);
     };
@@ -780,7 +794,9 @@
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
         var s = steps[k];
-        var top = s.getBoundingClientRect().top + window.pageYOffset - window.innerHeight * 0.3;
+        // the words land just above the reading line: below the pinned picture on phones
+        var at = stacked() ? lineAt(true) - 48 : window.innerHeight * 0.3;
+        var top = s.getBoundingClientRect().top + window.pageYOffset - at;
         window.scrollTo({ top: Math.max(0, top), behavior: DF.motionOn() ? 'smooth' : 'auto' });
         set(k);
         s.focus({ preventScroll: true });

@@ -128,6 +128,13 @@ Phone homepage: 17,800px → 16,800px.
 | 59 | Selecting a stage in the list scrolls to its words and moves focus there. Without JavaScript the stages read in turn with the list beside them; under reduced motion the picture changes without animating. |
 | 60 | Simpler underneath: the click-through stepper, its script and styles, the old workflow styles and five unused drawings are gone; one component and one small script replace them. |
 
+## Owner review: phones
+
+| # | Finding | Change |
+| --- | --- | --- |
+| 61 | On a phone the scrollytelling wasn't noticeable | The pinned card on phones now carries the current stage's drawing as well as its number, name and the seven dots; the drawing changes and draws itself in as each stage is reached. The reading line sits just below the card, so the stage named is the one being read. |
+| 62 | Project cards didn't fit an iPhone 17: scroll down, then swipe sideways | The sideways rows are gone everywhere: one card to a row on phones, two on tablets. Cards are short enough to be seen whole: the company cards keep "My part" and move the long result to the case study, the lab cards drop lines that repeated their group and summary, pictures are wider than tall, and on phones the two buttons have short names and share one line. Every card now fits the screen from iPhone SE (375×667, allowing for the browser's bars) to 1920×1080, including iPads and short laptops. |
+
 ## Automated layout checks (final run)
 
 **9 / 9 viewports clean** (1920×1080 down to 360×800). The checks found no horizontal overflow, nothing past the edge (the intentional sideways rows excepted), no clipped controls, no broken images, no targets under 24px and no console errors. Details are in `qa/screenshots/layout-checks.json`.

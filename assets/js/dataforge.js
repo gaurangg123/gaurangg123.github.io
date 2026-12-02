@@ -720,68 +720,72 @@
   });
 })();
 
-/* ===== stepper.js ===== */
-/* ---------- steppers: workflow, architecture, disciplines ----------
-   One stage is open at a time (a single-open accordion). Buttons carry aria-expanded;
-   ←/→ (or ↑/↓), Home and End move between stages. The track fills to the open stage.
-   Hovering a stage with a mouse on a wide screen opens it too (a preview). Without
-   JavaScript every stage is open. */
+/* ===== scrolly.js ===== */
+/* ---------- scrollytelling: a pinned picture that follows the words being read ----------
+   In a [data-scrolly] box, the current step is the last [data-step] whose top has passed
+   the middle of the screen. The box gets --progress (0 to 1) and the current step's tone;
+   the step, its [data-step-link] and its [data-scene] are marked, and the counter, name
+   and short line follow. A stage link scrolls its step to just above the middle of the
+   screen and moves focus to it. Without JavaScript every step simply reads in turn. */
 (function () {
   'use strict';
   var DF = window.DF;
-  var wide = window.matchMedia('(min-width: 1024px) and (hover: hover)');
-  DF.each(document.querySelectorAll('[data-stepper]'), function (box) {
-    var nodes = /** @type {NodeListOf<HTMLButtonElement>} */ (box.querySelectorAll('.stepper__node'));
-    var panels = /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('.stepper__panel'));
-    var steps = box.querySelectorAll('.stepper__step');
-    if (!nodes.length || nodes.length !== panels.length) return;
-    var current = -1, n = nodes.length;
-    box.classList.add('is-enhanced');
+  /** @param {number} i */
+  var pad = function (i) { return String(i).padStart(2, '0'); };
+  DF.each(document.querySelectorAll('[data-scrolly]'), function (box) {
+    var steps = /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('[data-step]'));
+    var links = /** @type {NodeListOf<HTMLAnchorElement>} */ (box.querySelectorAll('[data-step-link]'));
+    var scenes = /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('[data-scene]'));
+    var panel = /** @type {HTMLElement|null} */ (box.querySelector('[data-scrolly-panel]'));
+    var count = box.querySelector('[data-step-count]');
+    var name = box.querySelector('[data-step-name]');
+    var short = box.querySelector('[data-step-short]');
+    var n = steps.length;
+    if (!n) return;
+    var cur = -1;
+    box.classList.add('is-live');
 
-    /** @param {number} i @param {boolean} [focus] */
-    var open = function (i, focus) {
-      if (i !== current) {
-        current = i;
-        DF.each(nodes, function (b, k) { b.setAttribute('aria-expanded', String(k === i)); });
-        DF.each(panels, function (p, k) {
-          p.hidden = k !== i;
-          p.classList.remove('is-entering');
-          if (k === i && DF.motionOn()) { void p.offsetWidth; p.classList.add('is-entering'); }
-        });
-        DF.each(steps, function (s, k) {
-          s.classList.toggle('is-open', k === i);
-          s.classList.toggle('is-done', k < i);
-          s.classList.toggle('is-next', k === i + 1);
-        });
-        box.style.setProperty('--at', String(i));
-        box.style.setProperty('--progress', String(n > 1 ? i / (n - 1) : 1));
-        var tone = steps[i] && steps[i].getAttribute('data-tone');
-        if (tone) box.setAttribute('data-active-tone', tone);
-        box.dispatchEvent(new CustomEvent('stepper:change', { detail: { index: i } }));
-      }
-      if (focus) nodes[i].focus();
+    /** @param {number} i */
+    var set = function (i) {
+      if (i === cur) return;
+      cur = i;
+      DF.each(steps, function (s, k) { s.classList.toggle('is-on', k === i); s.classList.toggle('is-done', k < i); });
+      DF.each(links, function (a, k) {
+        if (k === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+        a.classList.toggle('is-done', k < i);
+      });
+      DF.each(scenes, function (sc, k) { sc.classList.toggle('is-on', k === i); });
+      box.style.setProperty('--progress', String(n > 1 ? i / (n - 1) : 1));
+      var tone = steps[i].getAttribute('data-tone');
+      if (tone && panel) panel.setAttribute('data-tone', tone);
+      if (count) count.textContent = pad(i + 1);
+      if (name) name.textContent = steps[i].getAttribute('data-name') || '';
+      if (short) short.textContent = steps[i].getAttribute('data-short') || '';
     };
 
-    DF.each(nodes, function (b, i) {
-      b.addEventListener('click', function () { open(i); });
-      b.addEventListener('pointerenter', function (/** @type {PointerEvent} */ e) {
-        if (e.pointerType === 'mouse' && wide.matches && box.hasAttribute('data-hover')) open(i);
-      });
-      b.addEventListener('keydown', function (/** @type {KeyboardEvent} */ e) {
-        var to = -1;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = (i + 1) % n;
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = (i - 1 + n) % n;
-        else if (e.key === 'Home') to = 0;
-        else if (e.key === 'End') to = n - 1;
-        if (to < 0) return;
+    var queued = false;
+    var measure = function () {
+      queued = false;
+      var line = window.innerHeight * 0.5, at = 0;
+      for (var k = 0; k < n; k++) if (steps[k].getBoundingClientRect().top <= line) at = k;
+      set(at);
+    };
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(measure); } }, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+    measure();
+
+    // a stage link: bring its words to just above the middle of the screen
+    DF.each(links, function (a, k) {
+      a.addEventListener('click', function (/** @type {MouseEvent} */ e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        open(to, true);
+        var s = steps[k];
+        var top = s.getBoundingClientRect().top + window.pageYOffset - window.innerHeight * 0.3;
+        window.scrollTo({ top: Math.max(0, top), behavior: DF.motionOn() ? 'smooth' : 'auto' });
+        set(k);
+        s.focus({ preventScroll: true });
       });
     });
-    DF.each(panels, function (p) { p.addEventListener('animationend', function () { p.classList.remove('is-entering'); }); });
-    open(0);
-    // the track draws itself the first time the stepper is seen
-    DF.watch(box, function (on) { if (on) box.classList.add('is-seen'); }, '0px 0px -20% 0px');
   });
 })();
 

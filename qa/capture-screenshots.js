@@ -33,7 +33,7 @@ const checks = () => {
     const r = el.getBoundingClientRect();
     if (r.right > vw + 1 && out.offRight.length < 12) out.offRight.push(name(el) + ' right=' + Math.round(r.right));
   });
-  document.querySelectorAll('.btn, .tag, .chip, .filters button, .demo-btn, .px__cats li, .stepper__name, .hero__name, .sec-head__title, .contact__title').forEach((el) => {
+  document.querySelectorAll('.btn, .tag, .chip, .filters button, .demo-btn, .px__cats li, .arch__name, .hero__name, .sec-head__title, .contact__title').forEach((el) => {
     if (!visible(el)) return;
     if (el.scrollWidth > el.clientWidth + 1 && out.clipped.length < 12) out.clipped.push(name(el) + ' ' + el.scrollWidth + '>' + el.clientWidth);
   });

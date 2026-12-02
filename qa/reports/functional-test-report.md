@@ -17,7 +17,7 @@ The checks below ran on the production build. It was served under `/portfolioweb
 | `npm run typecheck` (TypeScript 5.9, `strict`, `checkJs`) | **Pass**: 0 errors |
 | `npm run validate:html` (html-validate 9) | **Pass**: 0 errors on all 8 HTML pages |
 | `npm run test:unit` (`node:test`) | **Pass**: 22 / 22 |
-| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 171 passed, 0 failed, 8 skipped |
+| `npm run test:e2e` (Playwright and axe-core) | **Pass**: 173 passed, 0 failed, 8 skipped |
 
 The eight skips are by design:
 
@@ -68,6 +68,7 @@ The eight skips are by design:
 
 | Check | Result |
 | --- | --- |
+| Architecture scrollytelling | **Pass**: arriving shows the first stage; scrolling the words moves the picture forwards and back; the current stage, its drawing and its name follow; the picture stays fully on screen while each stage is read, at six desktop sizes; a stage in the list jumps to its words and focuses them; on phones the pinned bar follows; without JavaScript every stage reads in turn |
 | Kept simple | **Pass**: no decorative chapter or plate numbers, no project codes, no repeated facts in About, no example questions in the invitation; Contact gives the address once with three channels |
 | Query on phones | **Pass**: the core above a centred title and the command line; Clear clear of the menu button; the core steps aside once a conversation starts; the command line stays on screen and the page never scrolls |
 | Pause motion removed | **Pass**: there is no Pause motion button; an old saved pause is cleared and no longer stops motion |

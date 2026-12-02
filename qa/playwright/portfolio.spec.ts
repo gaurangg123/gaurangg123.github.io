@@ -261,19 +261,15 @@ test.describe('homepage', () => {
       await page.goto('./');
       // no scroll snapping: it pulled the page back while scrolling the long sections
       expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none');
-      for (const id of ['education', 'architecture', 'query']) {
+      for (const id of ['education', 'query']) {
         expect((await page.locator('#' + id).boundingBox())!.height, `${id} at ${w}×${h}`).toBeGreaterThanOrEqual(h - 1);
         expect((await page.locator('#' + id).boundingBox())!.height, `${id} fits at ${w}×${h}`).toBeLessThanOrEqual(h + 1);
       }
-      // every architecture stage fits too, and opening one doesn't change the section's height
-      const arch = page.locator('#architecture');
-      const nodes = arch.locator('.stepper__node');
-      const heights = new Set<number>();
-      for (let i = 0; i < await nodes.count(); i++) {
-        await nodes.nth(i).click();
-        heights.add(Math.round((await arch.boundingBox())!.height));
-      }
-      expect([...heights], `architecture at ${w}×${h}`).toEqual([h]);
+      // the architecture is told by scrolling: its pinned picture fits the screen
+      await page.locator('#architecture').evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
+      const panel = (await page.locator('.arch__panel').boundingBox())!;
+      expect(panel.y, `architecture picture at ${w}×${h}`).toBeGreaterThanOrEqual(-1);
+      expect(panel.y + panel.height, `architecture picture at ${w}×${h}`).toBeLessThanOrEqual(h + 1);
       await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }));
       await expect.poll(() => page.evaluate(() => {
         const c = document.getElementById('contact')!.getBoundingClientRect();
@@ -400,26 +396,47 @@ test.describe('homepage', () => {
     await expect(page).toHaveURL(/#projects$/);
   });
 
-  test('architecture stages select by pointer and keyboard', async ({ page }) => {
-    await page.goto('./#architecture');
+  test('architecture, told by scrolling: the picture follows the stage being read', async ({ page }) => {
+    await page.goto('./');
     const section = page.locator('#architecture');
-    await expect(section).toContainText('An illustrative view of how data engineering, AI and automation can work together to transform raw information into actionable insights.');
-    const stages = section.locator('.stepper__node');
-    await expect(stages).toHaveCount(7);
-    await expect(stages.first()).toHaveAttribute('aria-expanded', 'true');
-    await expect(section.locator('.stepper__panel:visible')).toHaveCount(1);
-    await stages.nth(3).click();
-    await expect(stages.nth(3)).toHaveAttribute('aria-expanded', 'true');
-    const open = section.locator('.stepper__panel:visible');
-    await expect(open).toContainText('Snowflake');
-    await expect(section.locator('.stepper__step').nth(2)).toHaveClass(/is-done/);
-    await page.keyboard.press('ArrowRight');
-    await expect(stages.nth(4)).toBeFocused();
-    await expect(section.locator('.stepper__step').nth(4)).toHaveClass(/is-open/);
-    await page.keyboard.press('End');
-    await expect(stages.nth(6)).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Home');
-    await expect(stages.first()).toHaveAttribute('aria-expanded', 'true');
+    await expect(section).toContainText('It is a reference model, not the architecture of any single project.');
+    const steps = section.locator('.arch__step');
+    const links = section.locator('[data-step-link]');
+    await expect(steps).toHaveCount(7);
+    await expect(links).toHaveCount(7);
+    const current = () => section.locator('[data-step-link][aria-current="step"]');
+    // arriving: the first stage
+    await section.evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
+    await expect(current()).toHaveText('Data Sources');
+    // scrolling the words moves the picture along, and back
+    for (const [i, name] of [[3, 'Data Warehouse'], [6, 'Analytics & BI'], [1, 'Data Ingestion']] as const) {
+      await steps.nth(i).evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3, behavior: 'instant' }));
+      await expect(current()).toHaveText(name);
+      await expect(steps.nth(i)).toHaveClass(/is-on/);
+      await expect(section.locator('[data-step-name]')).toHaveText(name);
+      if (i > 0) await expect(steps.nth(i - 1)).toHaveClass(/is-done/);
+      // the picture stays on screen while the stage is read
+      const panel = (await section.locator('.arch__panel').boundingBox())!;
+      expect(panel.y).toBeGreaterThanOrEqual(-1);
+      expect(panel.y + panel.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
+    }
+    // a stage in the list jumps to its words, which take focus
+    await links.nth(4).click();
+    await expect(current()).toHaveText('AI / ML Layer');
+    await expect(steps.nth(4)).toBeFocused();
+    await expect.poll(() => steps.nth(4).evaluate((e) => Math.round(e.getBoundingClientRect().top / window.innerHeight * 100))).toBeLessThan(50);
+    // the drawing shown is the current stage's, on wide screens
+    if (!isMobile(page)) await expect(section.locator('.arch__scene.is-on')).toHaveAttribute('data-tone', 'violet');
+  });
+
+  test('architecture without JavaScript: every stage reads in turn, with its list', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('./');
+    await expect(page.locator('#architecture .arch__step')).toHaveCount(7);
+    for (const s of await page.locator('#architecture .arch__step').all()) await expect(s).toBeVisible();
+    await expect(page.locator('#architecture .arch__view')).toBeHidden();
+    await ctx.close();
   });
 
   test('disciplines: four plates, with the exact tool lists', async ({ page }) => {

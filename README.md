@@ -84,9 +84,9 @@ src/
                 architecture.js · query.js (what the Query the Engineer assistant knows, assembled from the rest)
   components/   templates: head · navigation (rail + small-screen menu) · hero · about (+ ribbon) · expertise (+ motifs) ·
                 projects · experience · education · architecture · query (page + homepage invitation) · contact · footer ·
-                stepper · scenes · schematics (the animated project drawings) · case-study · explain · illustrations · icons · ui
-  styles/       tokens · base · navigation · stepper · one file per section · schematics · query · case-visuals · motion
-  scripts/      core · theme · nav · hero-lattice · clock · reveal · stepper · expertise · projects · schematics ·
+                scenes · schematics (the animated project drawings) · case-study · explain · illustrations · icons · ui
+  styles/       tokens · base · navigation · one file per section · schematics · query · case-visuals · motion
+  scripts/      core · theme · nav · hero-lattice · clock · reveal · scrolly · expertise · projects · schematics ·
                 walkthrough-loader · explain · copy · back-link · legacy
                 Query page bundle (assets/js/query.js): query-engine · query-ui
 tools/          build.js · serve.js · render-assets.js · package-assets.js · art/ (cover and diagram drawings)
@@ -120,7 +120,7 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 
 **Disciplines, workflow and architecture:** edit `src/data/domains.js`, `src/data/workflow.js` and `src/data/architecture.js`.
 
-- All three render through one component, the stepper (`src/components/stepper.js`): a horizontal journey (workflow, architecture) or a list beside a stage (disciplines) on wide screens, and a vertical timeline on small screens and without JavaScript.
+- The architecture is told by scrolling (scrollytelling, `src/components/architecture.js` and `src/scripts/scrolly.js`): the seven stages' words scroll, and a picture of the flow stays pinned beside them, following the stage being read (the stage list lights up to it and its drawing takes the stage). On phones the picture becomes a slim bar pinned at the top: the stages as dots and the current stage's name. Selecting a stage in the list scrolls to its words. Without JavaScript the stages read in turn, with the list beside them.
 - Discipline tool lists are fixed by a unit test; change them there too.
 - Each workflow stage's example must link a documented case study. The workflow describes an approach, not a claim that every activity happened on every project.
 - The architecture `uses` entries link stages to documented work; it is a reference model, not one project's architecture.
@@ -167,7 +167,7 @@ All content is in `src/data/`. Edit it there, then run `npm run build`.
 - Semantic landmarks, one `h1` per page, a skip link, and visible focus everywhere.
 - The navigation rail is a list of links with names that appear on hover and focus. The current section is marked with `aria-current`.
 - The small-screen menu is a modal: Escape closes it, focus stays inside, and the page behind is inert.
-- The architecture is a single-open accordion: each stage is a heading with a button (`aria-expanded`), and arrow keys, Home and End move between stages.
+- The architecture's stage list is a navigation list: the current stage carries `aria-current="step"`, and following a stage moves focus to its words. The current stage stands out by its border and accent, not by dimming the others, so every stage keeps full contrast.
 - The Query page's conversation is a polite live region. Typed text is only ever set as text, never parsed as HTML.
 - The project gallery's filters are toggle buttons, and the result count is announced.
 - The wordmark, the floating button and the footer link return to the top without adding `#top` to the address; an old `#top` address is cleaned on load. Section and case-study fragments are kept, and Back returns to the section you left.

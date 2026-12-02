@@ -47,9 +47,9 @@ const TITLES = { ...EXPERIMENT_TITLES };
 for (const p of CASES) TITLES[p.slug] = DEMOS[p.slug].title;
 
 /* ---------- bundles ---------- */
-const STYLES = ['tokens', 'base', 'navigation', 'hero', 'about', 'stepper', 'expertise', 'projects', 'schematics', 'experience',
-  'workflow', 'architecture', 'education', 'query', 'contact', 'footer', 'case-study', 'case-visuals', 'motion'];
-const SCRIPTS = ['core', 'theme', 'nav', 'hero-lattice', 'clock', 'reveal', 'stepper', 'expertise',
+const STYLES = ['tokens', 'base', 'navigation', 'hero', 'about', 'expertise', 'projects', 'schematics', 'experience',
+  'architecture', 'education', 'query', 'contact', 'footer', 'case-study', 'case-visuals', 'motion'];
+const SCRIPTS = ['core', 'theme', 'nav', 'hero-lattice', 'clock', 'reveal', 'scrolly', 'expertise',
   'projects', 'schematics', 'walkthrough-loader', 'explain', 'copy', 'back-link', 'legacy'];
 // the Query the Engineer page loads its own small bundle on top of the shared one
 const QUERY_SCRIPTS = ['query-engine', 'query-ui'];

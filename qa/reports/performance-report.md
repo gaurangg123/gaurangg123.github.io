@@ -5,12 +5,12 @@
 **Setup**
 
 - Lighthouse 12.8.2 in Chromium 1243 (Playwright's build), headless.
-- Production build served locally under `/portfoliowebiste/`, gzipped like GitHub Pages.
+- Production build served locally at the root, gzipped like GitHub Pages.
 - Mobile uses Lighthouse's default simulated throttling: slow 4G and 4× CPU. Desktop uses the desktop preset.
 
 | Page | Form factor | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage | Mobile | **100** | **100** | **100** | **100** | 1.1 s | 1.7 s | 40 ms | 0 |
+| Homepage | Mobile | **100** | **100** | **100** | **100** | 1.1 s | 1.7 s | 0 ms | 0 |
 | Homepage | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
 
 The 404 page can't be measured: Lighthouse refuses pages that answer with status 404 (`ERRORED_DOCUMENT_REQUEST`). It is covered by the accessibility sweep instead.
@@ -19,7 +19,7 @@ The 404 page can't be measured: Lighthouse refuses pages that answer with status
 
 | | Before (scrolling homepage) | Now (one screen) |
 | --- | --- | --- |
-| Total | 299 KB | **134 KB** |
+| Total | 299 KB | **135 KB** |
 | HTML | 24 KB | 13 KB (every panel included) |
 | CSS | 29 KB | 7 KB |
 | JavaScript | 17 KB | 11 KB |

@@ -36,9 +36,10 @@ test('the résumé link is the supplied Drive viewing URL, everywhere', () => {
 });
 
 test('the homepage has one panel per tile and per project', () => {
-  assert.deepEqual(PANEL_IDS, ['work', ...PROJECTS.map((p) => p.slug), 'about', 'experience', 'skills', 'education', 'contact']);
+  assert.deepEqual(PANEL_IDS, ['about', 'experience', 'work', ...PROJECTS.map((p) => p.slug), 'skills', 'education', 'contact']);
   for (const id of PANEL_IDS) assert.match(home, new RegExp(`<section class="panel[^"]*" id="${id}" data-panel aria-labelledby="${id}-t"`), id);
-  for (const id of ['work', 'about', 'experience', 'skills', 'education', 'contact']) assert.match(home, new RegExp(`<a class="tile" href="#${id}">`), `tile ${id}`);
+  // the tiles, in the owner's order
+  assert.deepEqual([...home.matchAll(/<a class="tile" href="#([a-z]+)">/g)].map((m) => m[1]), ['about', 'experience', 'work', 'skills', 'education', 'contact']);
   for (const p of PROJECTS) assert.match(panel('work'), new RegExp(`href="#${p.slug}"`), `Work lists ${p.slug}`);
 });
 
@@ -50,6 +51,12 @@ test('old addresses forward to their panels', () => {
   }
   assert.match(built('work/index.html'), /url=\.\.\/#work"/);
   assert.match(built('query-engineer/index.html'), /url=\.\.\/"/);
+  // the site moved from /portfoliowebiste/ to the root: the old homepage forwards (keeping
+  // its fragment), and the 404 page forwards anything else below the old path
+  assert.equal(site.siteUrl, 'https://gaurangg123.github.io/');
+  assert.equal(site.basePath, '/');
+  assert.match(built('portfoliowebiste/index.html'), /location\.replace\("\/" \+ location\.hash\)/);
+  assert.match(built('404.html'), /\^\\\/portfoliowebiste/);
   // the sitemap lists only real pages
   const sitemap = built('sitemap.xml');
   assert.equal([...sitemap.matchAll(/<loc>/g)].length, 1);
@@ -63,7 +70,7 @@ test('the designation and education facts are the verified ones', () => {
   assert.equal(edu.degree.cgpa, '8.68');
   assert.equal(edu.degree.specialization, 'Big Data Analytics');
   assert.equal(edu.certifications.length, 2);
-  assert.match(panel('education'), /8\.68 \/ 10/);
+  assert.match(panel('education'), /8\.68 <small>\/ 10<\/small>/);
 });
 
 test('statuses are only the confirmed ones', () => {

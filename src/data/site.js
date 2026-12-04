@@ -11,8 +11,11 @@ module.exports = {
   company: 'Tata Technologies',
   location: 'Pune, India',
   timeZone: 'Asia/Kolkata',
-  siteUrl: 'https://gaurangg123.github.io/portfoliowebiste/',
-  basePath: '/portfoliowebiste/',
+  // the account's own GitHub Pages site (repository gaurangg123.github.io), served at the root
+  siteUrl: 'https://gaurangg123.github.io/',
+  basePath: '/',
+  // where the site used to live (repository portfoliowebiste); old links forward from there
+  oldPath: '/portfoliowebiste/',
   email: 'gaurangashava@gmail.com',
   github: 'https://github.com/gaurangg123',
   linkedin: 'https://www.linkedin.com/in/gaurang-ashava/',

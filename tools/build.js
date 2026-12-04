@@ -86,31 +86,40 @@ ${panels()}`));
 
 /* ---------- old addresses: each now opens its panel on the homepage ---------- */
 // GitHub Pages can't send real redirects, so each old page forwards at once and links
-// to its new place for anything that doesn't follow the refresh.
-const redirect = (rel, to, title) => write(`${rel}index.html`, `<!DOCTYPE html>
+// to its new place for anything that doesn't follow the refresh. `keepHash` carries the
+// fragment along (#contact on the old homepage opens Contact on the new one).
+const redirect = (rel, to, title, keepHash = false, text = `${title} is now on the homepage`) => write(`${rel}index.html`, `<!DOCTYPE html>
 <html lang="en-IN">
 <head>
 <meta charset="utf-8" />
 <title>${title} — ${site.name}</title>
 <meta name="robots" content="noindex" />
+<script>location.replace(${JSON.stringify(to)}${keepHash ? ' + location.hash' : ''});</script>
 <meta http-equiv="refresh" content="0; url=${to}" />
 <link rel="canonical" href="${SITE}" />
-<script>location.replace(${JSON.stringify(to)});</script>
 </head>
 <body>
-<p><a href="${to}">${title} is now on the homepage</a></p>
+<p><a href="${to}">${text}</a></p>
 </body>
 </html>
 `);
 for (const p of PROJECTS.filter((x) => x.type === 'Company project')) redirect(`work/${p.slug}/`, `../../#${p.slug}`, p.title);
 redirect('work/', '../#work', 'Work');
 redirect('query-engineer/', '../', 'Query the Engineer');
+// the site used to live at /portfoliowebiste/ (the repository's old name): its homepage
+// forwards here, and the 404 page forwards everything else below it (see below)
+const OLD = site.oldPath.replace(/^\//, '');
+redirect(OLD, site.basePath, 'Moved', true, `This portfolio has moved to ${site.siteUrl.replace(/^https:\/\/|\/$/g, '')}`);
 
 /* ---------- 404: served at any depth, so every URL is absolute ---------- */
+// an address under the old /portfoliowebiste/ path is sent to the same address here
+// (/portfoliowebiste/work/knowledge-portal/ → /work/knowledge-portal/ → its panel)
+const moved = `<script>(function (p) { if (/^${site.oldPath.replace(/\//g, '\\/').slice(0, -2)}(\\/|$)/.test(p)) location.replace(p.replace(/^${site.oldPath.replace(/\//g, '\\/').slice(0, -2)}\\/?/, '${site.basePath}') + location.search + location.hash); })(location.pathname);</script>\n`;
 write('404.html', page(head({
   base: site.basePath, v, robots: 'noindex',
   title: `Page not found — ${site.name}`,
   description: 'This page doesn’t exist.',
+  extra: moved,
 }), 'page-404', notFound()));
 
 /* ---------- bundles, sitemap, robots ---------- */
@@ -121,9 +130,7 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${SITE}</loc><priority>1.0</priority></url>
 </urlset>
 `);
-write('robots.txt', `# GitHub Pages serves this site under /portfoliowebiste/. Crawlers read robots.txt only
-# at a host's root, so this file documents intent; submit the sitemap in Search Console.
-User-agent: *
+write('robots.txt', `User-agent: *
 Allow: /
 
 Sitemap: ${SITE}sitemap.xml

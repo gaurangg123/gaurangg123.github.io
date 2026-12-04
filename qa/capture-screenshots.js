@@ -18,7 +18,7 @@ const SCREENS = ['', 'work', 'knowledge-portal', 'resume-matching', 'bug-detaile
 const LIGHT = ['', 'work'];
 const args = process.argv.slice(2);
 const OUT = path.resolve(args[0] || 'qa/screenshots');
-const BASE = (args[1] && !args[1].startsWith('--') ? args[1] : 'http://127.0.0.1:4173/portfoliowebiste/');
+const BASE = (args[1] && !args[1].startsWith('--') ? args[1] : 'http://127.0.0.1:4173/');
 const ONLY = (args.find((a) => a.startsWith('--only=')) || '').slice(7);
 const EXT = args.includes('--png') ? 'png' : 'jpg';
 

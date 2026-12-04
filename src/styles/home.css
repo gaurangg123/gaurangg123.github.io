@@ -18,6 +18,16 @@
 }
 .top__link .ico { width: 16px; height: 16px; }
 @media (hover: hover) { .top__link:hover { border-color: var(--text); } }
+/* the email shows in full where there is room */
+.top__long { display: none; }
+@media (min-width: 1024px) { .top__short { display: none; } .top__long { display: inline; } }
+/* phones: icons only (the names stay for screen readers) */
+@media (max-width: 639px) {
+  .top__tools { gap: 6px; }
+  .top__link { justify-content: center; width: 40px; padding: 0; }
+  .top__link .ico { width: 18px; height: 18px; }
+  .top__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .theme-btn .i-sun, [data-theme="light"] .theme-btn .i-moon { display: none; }
 [data-theme="light"] .theme-btn .i-sun { display: block; }
 

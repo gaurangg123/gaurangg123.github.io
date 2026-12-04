@@ -2,9 +2,10 @@
 // Rules this file follows (agreed with the owner):
 //   - no invented metrics, adoption numbers, accuracy figures, dates or architecture
 //   - contribution and status only where confirmed; a missing value is shown as such
-//   - company projects have no public repository or live demo; the walkthroughs are
-//     illustrative animations with sample data, never presented as recordings
-// Each company project gets a case study at work/<slug>/. Experiments have no page.
+//   - company projects have no public repository or live demo; they are shown as
+//     schematic drawings, never as screenshots
+// Each project opens in a short panel on the homepage (#<slug>); the old case-study
+// addresses (work/<slug>/) redirect there.
 
 // filter categories, in the order the filter bar shows them
 const CATEGORIES = [
@@ -20,6 +21,7 @@ const NOT_PUBLIC = 'Not public: company project';
 const PROJECTS = [
   {
     slug: 'knowledge-portal',
+    title: 'Enterprise Knowledge Portal',
     code: 'M-01',
     type: 'Company project',
     kicker: 'Knowledge platform',
@@ -45,6 +47,7 @@ const PROJECTS = [
   },
   {
     slug: 'business-sheet',
+    title: 'Business Sheet',
     code: 'M-02',
     type: 'Company project',
     kicker: 'Enterprise analytics',
@@ -68,6 +71,7 @@ const PROJECTS = [
   },
   {
     slug: 'contract-intelligence',
+    title: 'AI Legal Contract Intelligence',
     code: 'M-03',
     type: 'Company project',
     kicker: 'Document intelligence',
@@ -91,6 +95,7 @@ const PROJECTS = [
   },
   {
     slug: 'resume-matching',
+    title: 'AI Resume Matching',
     code: 'M-04',
     type: 'Company project',
     kicker: 'Recruitment AI',
@@ -114,6 +119,7 @@ const PROJECTS = [
   },
   {
     slug: 'data-migration',
+    title: 'Enterprise Data Migration',
     code: 'M-05',
     type: 'Company project',
     kicker: 'Data engineering',
@@ -138,6 +144,7 @@ const PROJECTS = [
   },
   {
     slug: 'bug-detailer',
+    title: 'Bug Detailer',
     code: 'X-01',
     type: 'Experiment',
     kicker: 'AI agent',
@@ -149,6 +156,7 @@ const PROJECTS = [
   },
   {
     slug: 'web-app-builder',
+    title: 'Web App Builder',
     code: 'X-02',
     type: 'Experiment',
     kicker: 'AI agent',
@@ -161,6 +169,4 @@ const PROJECTS = [
 ];
 
 // Titles of company projects come from the walkthrough data, so pages and player agree.
-const EXPERIMENT_TITLES = { 'bug-detailer': 'Bug Detailer', 'web-app-builder': 'Web App Builder' };
-
-module.exports = { CATEGORIES, PROJECTS, EXPERIMENT_TITLES, NOT_PUBLIC };
+module.exports = { CATEGORIES, PROJECTS, NOT_PUBLIC };

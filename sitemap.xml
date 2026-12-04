@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://gaurangg123.github.io/portfoliowebiste/</loc><priority>1.0</priority></url>
-  <url><loc>https://gaurangg123.github.io/portfoliowebiste/query-engineer/</loc><priority>0.7</priority></url>
-  <url><loc>https://gaurangg123.github.io/portfoliowebiste/work/knowledge-portal/</loc><priority>0.8</priority></url>
-  <url><loc>https://gaurangg123.github.io/portfoliowebiste/work/business-sheet/</loc><priority>0.8</priority></url>
-  <url><loc>https://gaurangg123.github.io/portfoliowebiste/work/contract-intelligence/</loc><priority>0.8</priority></url>
-  <url><loc>https://gaurangg123.github.io/portfoliowebiste/work/resume-matching/</loc><priority>0.8</priority></url>
-  <url><loc>https://gaurangg123.github.io/portfoliowebiste/work/data-migration/</loc><priority>0.8</priority></url>
 </urlset>

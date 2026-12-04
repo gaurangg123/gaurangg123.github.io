@@ -1,5 +1,5 @@
 // Static SVG exports: the reference architecture, the background grid, and the logomark.
-const A = require('../../src/data/architecture.js');
+const A = require('./architecture.js');
 const { ICON_PATHS } = require('../../src/components/icons.js');
 
 const reference = () => {

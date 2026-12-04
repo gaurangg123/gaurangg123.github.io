@@ -1,0 +1,118 @@
+/* ---------- the home screen: everything on one screen ----------
+   Phones: the name, the sphere (it takes whatever height is left), then six tiles two by
+   three. Tablets: the name beside the sphere, the tiles three by two below. Desktops: the
+   name and the tiles on the left, the sphere filling the right. */
+.page-home, .page-404 { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+/* ---------- top bar ---------- */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; max-width: 1280px; margin: 0 auto; padding: 14px var(--gutter);
+}
+.top__brand { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font: 700 1.0625rem / 1 var(--font-head); letter-spacing: -0.01em; text-decoration: none; }
+.top__tools { display: flex; align-items: center; gap: 8px; }
+.top__link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 0.9375rem; font-weight: 500; text-decoration: none;
+  transition: border-color var(--t-fast) ease;
+}
+.top__link .ico { width: 16px; height: 16px; }
+@media (hover: hover) { .top__link:hover { border-color: var(--text); } }
+.theme-btn .i-sun, [data-theme="light"] .theme-btn .i-moon { display: none; }
+[data-theme="light"] .theme-btn .i-sun { display: block; }
+
+/* ---------- the layout ---------- */
+.home {
+  flex: 1; display: flex; flex-direction: column; gap: 16px;
+  width: 100%; max-width: 1280px; margin: 0 auto; padding: 4px var(--gutter) 8px;
+}
+.intro { display: grid; gap: 10px; }
+.intro__name { font-size: clamp(2.25rem, 9vw, 4.25rem); letter-spacing: -0.035em; line-height: 1.02; }
+.intro__line { max-width: 34ch; font-size: clamp(1.0625rem, 2.6vw, 1.3125rem); line-height: 1.45; }
+.intro__now { color: var(--muted); font-size: 0.9375rem; }
+
+/* the sphere: fills its box; the edges fade so nothing looks cut off */
+.home__art {
+  position: relative; flex: 1 1 0; min-height: 132px; max-height: 360px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+.home__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
+.home__canvas.is-ready { opacity: 1; }
+html:not(.js) .home__art { background: url("../hero/lattice-square.webp") 50% 50% / contain no-repeat; }
+
+/* ---------- tiles ---------- */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile {
+  position: relative; display: grid; align-content: start; gap: 4px; min-height: 84px; padding: 14px 40px 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); text-decoration: none;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+.tile__title { font: 600 1.0625rem / 1.2 var(--font-head); letter-spacing: -0.01em; }
+.tile__line { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+.tile__go { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; color: var(--muted); transition: transform var(--t-mid) var(--ease-out), color var(--t-fast) ease; }
+@media (hover: hover) {
+  .tile:hover { border-color: var(--text); background: var(--raise); }
+  .tile:hover .tile__go { color: var(--text); transform: translate(2px, -2px); }
+}
+.tile:active { background: var(--raise); }
+
+.foot { width: 100%; max-width: 1280px; margin: 0 auto; padding: 8px var(--gutter) max(14px, env(safe-area-inset-bottom)); color: var(--muted); font-size: 0.8125rem; }
+
+/* short phones: tighter, so it still fits */
+@media (max-width: 639px) and (max-height: 720px) {
+  .top { padding-block: 10px; }
+  .home { gap: 12px; }
+  .intro { gap: 6px; }
+  .intro__name { font-size: 2rem; }
+  .intro__line { font-size: 1rem; }
+  .intro__now { font-size: 0.875rem; }
+  .home__art { min-height: 96px; }
+  .tile { min-height: 72px; padding-block: 11px; }
+}
+
+/* ---------- tablets: name beside the sphere, tiles three by two ---------- */
+@media (min-width: 640px) {
+  .home { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); grid-template-areas: "intro art" "tiles tiles"; align-content: center; gap: 28px 24px; padding-block: 8px 16px; }
+  .intro { grid-area: intro; align-self: center; gap: 14px; }
+  .home__art { grid-area: art; min-height: 0; max-height: none; aspect-ratio: 1; }
+  .tiles { grid-area: tiles; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tile { min-height: 104px; padding: 18px 44px 18px 20px; gap: 6px; }
+  .tile__title { font-size: 1.1875rem; }
+  .tile__line { font-size: 0.875rem; }
+  .tile__go { top: 18px; right: 18px; }
+}
+
+/* portrait tablets: stacked like a phone, so the sphere fills the height between */
+@media (min-width: 640px) and (max-width: 1023px) and (orientation: portrait) {
+  .home { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "art" "tiles"; grid-template-rows: auto minmax(160px, 1fr) auto; align-content: stretch; }
+  .home__art { aspect-ratio: auto; max-height: 560px; }
+  .intro__name { font-size: clamp(3rem, 8vw, 4.5rem); }
+}
+
+/* ---------- desktops: the sphere fills the right half ---------- */
+@media (min-width: 1024px) {
+  .intro__name { font-size: clamp(3rem, 4.6vw, 4.25rem); }
+  .home { grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr); grid-template-areas: "intro art" "tiles art"; grid-template-rows: auto auto; align-content: center; column-gap: clamp(32px, 4vw, 64px); row-gap: clamp(28px, 5vh, 48px); }
+  .intro { align-self: end; }
+  .tiles { align-self: start; }
+  .home__art { align-self: center; width: 100%; max-height: min(640px, calc(100dvh - 160px)); justify-self: center; }
+}
+
+/* large screens: a little more room, and larger type */
+@media (min-width: 1600px) {
+  .top, .home, .foot, .nf { max-width: 1480px; }
+  .intro__name { font-size: 5rem; }
+  .intro__line { font-size: 1.5rem; }
+  .intro__now { font-size: 1.0625rem; }
+  .tile { min-height: 128px; padding: 22px 48px 22px 24px; }
+  .tile__title { font-size: 1.375rem; }
+  .tile__line { font-size: 0.9375rem; }
+  .tile__go { top: 22px; right: 22px; }
+  .home__art { max-height: min(760px, calc(100dvh - 160px)); }
+}
+
+/* ---------- 404 ---------- */
+.nf { flex: 1; display: grid; align-content: center; justify-items: start; gap: 16px; width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px var(--gutter) 64px; }
+.nf__title { font-size: clamp(2.25rem, 6vw, 3.5rem); }
+.nf__line { color: var(--muted); font-size: 1.125rem; }

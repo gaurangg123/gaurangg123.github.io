@@ -13,7 +13,7 @@
     "preview": "node tools/serve.js 4173",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "validate:html": "html-validate index.html 404.html \"work/*/index.html\"",
+    "validate:html": "html-validate index.html 404.html \"work/*/index.html\" work/index.html query-engineer/index.html",
     "test:unit": "node --test \"qa/unit/*.test.js\"",
     "test:e2e": "playwright test -c qa/playwright.config.ts --trace off",
     "test": "npm run test:unit && npm run test:e2e",

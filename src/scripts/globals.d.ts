@@ -7,10 +7,7 @@ interface DFApi {
   motionOn(): boolean;
   onMotion(fn: () => void): void;
   watch(el: Element, fn: (on: boolean) => void, margin?: string): void;
-  toTop(home?: boolean): void;
 }
 interface Window {
   DF: DFApi;
-  PortfolioDemos: any;
-  PortfolioWalkthrough: any;
 }

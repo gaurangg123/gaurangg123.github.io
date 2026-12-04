@@ -8,7 +8,7 @@
    towards it. Colours come from the theme tokens (--lattice-*), so it redraws when
    the theme changes.
 
-   Budget: it animates only while the hero is on screen and the tab is visible;
+   Budget: it animates only while it is on screen, uncovered by a panel, and the tab is visible;
    low-power devices and small screens get fewer nodes and 30 fps; reduced motion
    leaves one still frame. Seeded, so every load looks the same. */
 // @ts-check
@@ -150,11 +150,10 @@
     var w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return false;
     DPR = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 2);
-    W = w; H = h; small = w < 900;
+    W = w; H = h; small = window.innerWidth < 900;
     cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
-    if (small) { var top = Math.max(120, Math.min(300, w * 0.34)); CX = w * 0.64; CY = 64 + top * 0.55; S = Math.min(w * 0.34, top * 0.62); }
-    else if (w < 1200) { CX = w * 0.78; CY = h * 0.52; S = Math.min(w * 0.215, h * 0.31); }
-    else { CX = w * 0.71; CY = h * 0.5; S = Math.min(w * 0.25, h * 0.34); }
+    // the sphere sits in the middle of its own box, with room around it for the drifting dust
+    CX = w / 2; CY = h / 2; S = Math.min(w, h) * 0.36;
     build();
     return true;
   };
@@ -168,8 +167,6 @@
     g.clearRect(0, 0, W, H);
     var cyy = Math.cos(yaw + oYaw), syy = Math.sin(yaw + oYaw), pp = pitch + oPitch;
     cy = cyy; sy = syy; cp = Math.cos(pp); sp = Math.sin(pp);
-    var scrollLift = Math.min(window.pageYOffset, H) * 0.18;
-    var baseCY = CY; CY = baseCY - scrollLift;
 
     // floor grid
     g.lineWidth = 1;
@@ -282,7 +279,6 @@
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
-    CY = baseCY;
     void time;
   };
 
@@ -337,10 +333,11 @@
     for (var f = 0; f < fired.length; f++) fired[f] = fired[f] > 0.01 ? fired[f] * fade : 0;
   };
   var start = function () {
-    if (running || !DF.motionOn() || !visible || document.hidden) return;
+    if (running || !DF.motionOn() || !visible || covered || document.hidden) return;
     running = true; last = performance.now(); raf = requestAnimationFrame(step);
   };
   var stop = function () { running = false; cancelAnimationFrame(raf); };
+  var covered = false;   // a panel is open over it
   var still = function () { if (layout()) { draw(0); markReady(); } };
   var markReady = function () { if (!ready) { ready = true; cv.classList.add('is-ready'); } };
   var sync = function () { if (DF.motionOn()) start(); else { stop(); still(); } };
@@ -350,6 +347,7 @@
   DF.watch(host, function (on) { visible = on; if (on) sync(); else stop(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else sync(); });
   DF.onMotion(sync);
+  document.addEventListener('df:panel', function (e) { covered = !!(/** @type {CustomEvent} */ (e).detail); if (covered) stop(); else sync(); });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (layout()) draw(0); }).observe(host);
   else window.addEventListener('resize', function () { if (layout()) draw(0); });
   if (window.matchMedia('(pointer: fine)').matches) {

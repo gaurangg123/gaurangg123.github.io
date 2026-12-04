@@ -2,8 +2,8 @@
 
 The portfolio of **Gaurang Ashava**, GET – Data and AI Engineer at Tata Technologies.
 
-- **Live:** https://gaurangg123.github.io/portfoliowebiste/
-- **How it works:** one screen. The name, one plain line and a 3D sphere sit beside six tiles: Work, About, Experience, Skills, Education and Contact. A tile opens a short panel over the screen; Work lists seven projects, and each project opens its own panel. On a computer, pointing at a project in the Work list shows its drawing and one line.
+- **Live:** https://gaurangg123.github.io/ (it used to be at `/portfoliowebiste/`; old links forward, see below)
+- **How it works:** one screen. The top bar links LinkedIn, email and the résumé. The name, one plain line and a 3D sphere sit beside six tiles, in reading order: About, Experience, Work, Skills, Education and Contact. A tile opens a short panel, which grows out of the tile and shrinks back into it when closed. Work lists seven projects, and each project opens its own panel. On a computer, pointing at a project in the Work list shows its drawing and one line.
 - **Look:** a white page in the light theme, near-black in the dark theme, one accent colour. Headings are set in Metropolis, text in Inter.
 
 It is a static site: Node generates the HTML from `src/`, and GitHub Pages serves the files as they are. There is no framework and no runtime dependency. Without JavaScript the tiles still open their panels (each panel is a fragment of the page, shown with CSS `:target`).
@@ -24,10 +24,10 @@ It is a static site: Node generates the HTML from `src/`, and GitHub Pages serve
 
 ```bash
 npm install            # dev tools only: ESLint, TypeScript, Playwright, html-validate, axe
-npm run dev            # build, then serve at http://127.0.0.1:4173/portfoliowebiste/ and rebuild on save
+npm run dev            # build, then serve at http://127.0.0.1:4173/ and rebuild on save
 ```
 
-The preview behaves like GitHub Pages: the site is served under `/portfoliowebiste/`, folders serve their `index.html`, and missing paths get `404.html` with status 404.
+The preview behaves like GitHub Pages: the site is served at the root, folders serve their `index.html`, and missing paths get `404.html` with status 404.
 
 ## Commands
 
@@ -50,8 +50,10 @@ The preview behaves like GitHub Pages: the site is served under `/portfoliowebis
 GitHub Pages publishes the root of `main`, so the generated files are committed.
 
 1. `npm run check`. Everything must pass.
-2. Commit the sources and the generated output (`index.html`, `404.html`, `work/`, `query-engineer/`, `assets/css`, `assets/js`, `sitemap.xml`).
+2. Commit the sources and the generated output (`index.html`, `404.html`, `work/`, `query-engineer/`, `portfoliowebiste/`, `assets/css`, `assets/js`, `sitemap.xml`, `robots.txt`).
 3. Push a branch, open a pull request into `main`, and merge it. The **pages build and deployment** workflow publishes it within a minute or two.
+
+**The address.** The repository is named `gaurangg123.github.io`, which GitHub Pages serves at the root of `https://gaurangg123.github.io/` (an account's own site). It was called `portfoliowebiste` before, and the site lived at `/portfoliowebiste/`. `src/data/site.js` holds the address (`siteUrl`, `basePath`) and the old path (`oldPath`).
 
 ## Project structure
 
@@ -68,12 +70,15 @@ qa/             playwright/ · unit/ · reports/ · screenshots/{desktop,tablet,
 
 ## How the panels work
 
+- **Order:** About, Experience, Work, Skills, Education, Contact (`TILES` in `src/components/home.js`).
+- **Animation:** opened from a tile, the card grows out of the tile's box; its content fades in once the card has mostly grown. Closing reverses it into the tile. Opened any other way (a shared link, Back, Forward), it fades in. Under reduced motion there is no animation.
 - **Addresses:** each panel has an address on the homepage: `#work`, `#about`, `#experience`, `#skills`, `#education`, `#contact`, and `#<slug>` for each project (`#knowledge-portal`, `#resume-matching` …). They can be shared.
 - **History:** opening a panel from the page adds a history entry, so Back closes it. Closing (the × button, Escape, or a click outside the card) returns to where the visitor started, in one step. "All work" in a project goes back to the Work list.
 - **Focus:** a panel is a modal dialog. The page behind is `inert`, Tab stays inside, and focus returns to the tile that opened it (or, going back to Work, to the project just read).
 - **Hover preview:** on devices whose pointer can hover, the Work list shows the drawing and one line of whichever project is pointed at or focused. Phones and tablets without a mouse go straight to the project panel.
 - **The sphere** pauses while a panel covers it, off screen, in background tabs, and under reduced motion (one still frame).
 - **Old addresses keep working:**
+  - The old `/portfoliowebiste/` address forwards to the root, keeping its fragment (`/portfoliowebiste/#contact` opens Contact). Anything deeper under it reaches the 404 page, which forwards it to the same address at the root.
   - `work/<slug>/` (the old case studies) forwards to `#<slug>`, `work/` to `#work`, and `query-engineer/` to the homepage. These are small redirect pages with `noindex`.
   - Old homepage links: `#/trk-01` … `#/trk-05` and `#px-<slug>` open the project; `#projects` opens Work; `#expertise` opens Skills; sections that no longer exist (`#home`, `#architecture`, `#query`, `#terminal`, `#top`) go to the home screen.
 
@@ -82,10 +87,10 @@ qa/             playwright/ · unit/ · reports/ · screenshots/{desktop,tablet,
 All content is in `src/data/`. Edit it there, then run `npm run build`.
 
 - **A project:** add or edit an entry in `src/data/projects.js`, and a drawing for it in `src/components/schematics.js`. The panel shows the summary, "How it works", "My part", "Result" and, when confirmed, "Tools". Leave `status`, `tech`, `repo` and `demo` as `null` until they are confirmed.
-- **Experience:** `src/data/experience.js` (the panel shows each role's description and achievements).
+- **Experience:** `src/data/experience.js`. The panel is a timeline, newest first: dates in their own column, a line joining the roles (the current one has a filled dot), then each role's description and achievements.
 - **Education and certifications:** `src/data/education.js`.
 - **Skills:** `src/data/domains.js`. The tool lists are fixed by a unit test; change them there too.
-- **About:** `src/data/profile.js` (the path so far) and `src/data/workflow.js` (how I work).
+- **About:** `src/data/profile.js` (the philosophy, and the "Next" chapter for "What's next") and `src/data/workflow.js` (how I work).
 - **Links:** `src/data/site.js`. The résumé must stay the Google Drive *viewing* URL, unchanged. A unit test checks this.
 - **Theme:** colours are tokens in `src/styles/tokens.css`, with a `:root[data-theme="light"]` block. Dark is the default; the visitor's choice is stored in `localStorage` (`df-theme`) and applied before the first paint. `qa/unit/contrast.test.js` checks text contrast for both themes.
 

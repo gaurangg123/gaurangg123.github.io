@@ -1,5 +1,5 @@
-// The home screen: a slim top bar, the name and one plain line beside the sphere, and six
-// tiles. Each tile opens a short panel (src/components/panels.js). Everything fits one
+// The home screen: a slim top bar (LinkedIn, email, résumé, theme), the name and one plain
+// line beside the sphere, and six tiles. Each tile opens a short panel (src/components/panels.js). Everything fits one
 // screen; nothing scrolls sideways.
 const site = require('../data/site.js');
 const { PROJECTS } = require('../data/projects.js');
@@ -13,16 +13,18 @@ const topBar = ({ base, home }) => `<a class="skip" href="#main">Skip to content
 <header class="top">
   <a class="top__brand" href="${home ? './' : base}">${logomark('top-lm')}<span>${site.brand}</span><span class="visually-hidden">: ${site.name}, home</span></a>
   <div class="top__tools">
-    ${ext(site.resume, `Résumé ${icon('arrowUpRight')}`, 'top__link')}
+    ${ext(site.linkedin, `${icon('linkedin')}<span class="top__label">LinkedIn</span>`, 'top__link')}
+    <a class="top__link" href="mailto:${site.email}">${icon('mail')}<span class="top__label"><span class="top__short">Email</span><span class="top__long">${site.email}</span></span></a>
+    ${ext(site.resume, `${icon('file')}<span class="top__label">Résumé</span>`, 'top__link')}
     ${themeBtn()}
   </div>
 </header>`;
 
-// [panel id, title, one plain line]
+// [panel id, title, one plain line], in reading order
 const TILES = [
-  ['work', 'Work', `${PROJECTS.length} projects I’ve built`],
   ['about', 'About', 'Who I am'],
   ['experience', 'Experience', 'Where I’ve worked'],
+  ['work', 'Work', `${PROJECTS.length} projects I’ve built`],
   ['skills', 'Skills', 'What I work with'],
   ['education', 'Education', 'Where I studied'],
   ['contact', 'Contact', 'Get in touch'],

@@ -44,7 +44,7 @@ const peek = (p, i) => `<div class="work__card${i === 0 ? ' is-on' : ''}" data-p
 
 const work = () => panel({
   id: 'work', title: 'Work', wide: true,
-  body: `      <p class="panel__lead">Five projects from my job at ${site.company}, and two experiments of my own. Pick one for the short story.</p>
+  body: `      <p class="panel__sub">Five projects from my job at ${site.company}, and two experiments of my own. Pick one for the short story.</p>
       <div class="work">
         <div class="work__lists">
           <h3 class="panel__h">At ${site.company}</h3>
@@ -96,6 +96,7 @@ ${facts.filter(Boolean).join('\n')}
 };
 
 /* ---------- About ---------- */
+const ahead = profile.chapters.find(([when]) => when === 'Next');
 const about = () => panel({
   id: 'about', title: 'About',
   body: `      <div class="about">
@@ -105,39 +106,40 @@ const about = () => panel({
         </picture>
         <div class="about__text">
           <p class="panel__lead">I’m ${site.firstName}. I work at ${site.company} in Pune, as ${site.role}.</p>
-          <p>My work spans data engineering, Generative AI, enterprise applications and cloud data platforms. ${profile.philosophy}</p>
+          <p class="panel__sub">My work spans data engineering, Generative AI, enterprise applications and cloud data platforms. ${profile.philosophy}</p>
         </div>
       </div>
-      <h3 class="panel__h">My path so far</h3>
-      <ol class="path">
-${profile.chapters.map(([when, name, what]) => `        <li><span class="path__when">${when}</span><span class="path__what"><b>${esc(name)}.</b> ${esc(what)}</span></li>`).join('\n')}
-      </ol>
       <h3 class="panel__h">How I work</h3>
       <ol class="steps">
-${workflow.stages.map((s, i) => `        <li><span class="steps__n">${i + 1}</span><span><b>${esc(s.name)}</b><small>${esc(s.short)}</small></span></li>`).join('\n')}
-      </ol>`,
+${workflow.stages.map((s, i) => `        <li><span class="steps__n">${i + 1}</span><span class="steps__text"><b>${esc(s.name)}</b><small>${esc(s.short)}</small></span></li>`).join('\n')}
+      </ol>${ahead ? `
+      <h3 class="panel__h">What’s next</h3>
+      <p class="panel__sub">${esc(ahead[2])}</p>` : ''}`,
 });
 
-/* ---------- Experience ---------- */
+/* ---------- Experience: a timeline, newest first ---------- */
 const experiencePanel = () => panel({
-  id: 'experience', title: 'Experience',
-  body: `      <ol class="roles">
-${experience.map((r) => `        <li class="role">
-          <p class="role__when">${r.when}${r.current ? ' <span class="status">Now</span>' : ''}</p>
-          <h3 class="role__title">${r.role}</h3>
-          <p class="role__org">${r.org} · ${r.place}</p>
-          <p class="role__line">${r.description}</p>
-          <ul class="role__list">
-${r.achievements.map((a) => `            <li>${a}</li>`).join('\n')}
-          </ul>
+  id: 'experience', title: 'Experience', wide: true,
+  body: `      <p class="panel__sub">${experience.length} roles, newest first.</p>
+      <ol class="timeline">
+${experience.map((r) => `        <li class="role${r.current ? ' role--now' : ''}">
+          <p class="role__when"><span class="nowrap">${r.when}</span>${r.current ? '<span class="status">Now</span>' : ''}</p>
+          <div class="role__body">
+            <h3 class="role__title">${esc(r.role)}</h3>
+            <p class="role__org">${esc(r.org)} · ${esc(r.place)}</p>
+            <p class="role__line">${esc(r.description)}</p>
+            <ul class="role__list">
+${r.achievements.map((a) => `              <li>${esc(a)}</li>`).join('\n')}
+            </ul>
+          </div>
         </li>`).join('\n')}
       </ol>`,
 });
 
 /* ---------- Skills ---------- */
 const skills = () => panel({
-  id: 'skills', title: 'Skills',
-  body: `      <p class="panel__lead">Four areas I work across, and the tools I use in each.</p>
+  id: 'skills', title: 'Skills', wide: true,
+  body: `      <p class="panel__sub">Four areas I work across, and the tools I use in each.</p>
       <div class="skills">
 ${domains.map((d) => `        <div class="skill">
           <h3 class="skill__name">${esc(d.name)}</h3>
@@ -150,24 +152,25 @@ ${domains.map((d) => `        <div class="skill">
 /* ---------- Education ---------- */
 const education = () => panel({
   id: 'education', title: 'Education',
-  body: `      <div class="degree">
+  body: `      <p class="panel__sub">My degree, and the certifications I’ve earned.</p>
+      <div class="degree">
         <h3 class="degree__title">${esc(edu.degree.title)}</h3>
         <p class="degree__school">${esc(edu.degree.school)} · <span class="nowrap">${edu.degree.when}</span></p>
-        <dl class="facts facts--inline">
-          <div class="facts__row"><dt>Specialisation</dt><dd>${edu.degree.specialization}</dd></div>
-          <div class="facts__row"><dt>CGPA</dt><dd>${edu.degree.cgpa} / ${edu.degree.scale}</dd></div>
+        <dl class="stats">
+          <div class="stat"><dt>Specialisation</dt><dd>${esc(edu.degree.specialization)}</dd></div>
+          <div class="stat"><dt>CGPA</dt><dd>${edu.degree.cgpa} <small>/ ${edu.degree.scale}</small></dd></div>
         </dl>
       </div>
       <h3 class="panel__h">Certifications</h3>
       <ul class="certs">
-${edu.certifications.map((c) => `        <li><b>${esc(c.title)}</b><span>${esc(c.issuer)} · ${esc(c.note)}</span></li>`).join('\n')}
+${edu.certifications.map((c) => `        <li>${icon('check', 'certs__ico')}<span><b>${esc(c.title)}</b><small>${esc(c.issuer)} · ${esc(c.note)}</small></span></li>`).join('\n')}
       </ul>`,
 });
 
 /* ---------- Contact ---------- */
 const contact = () => panel({
   id: 'contact', title: 'Contact',
-  body: `      <p class="panel__lead">The quickest way to reach me is email.</p>
+  body: `      <p class="panel__sub">The quickest way to reach me is email.</p>
       <div class="mail">
         <a class="mail__link" href="mailto:${site.email}">${icon('mail')}<span>${site.email}</span></a>
         <button class="btn copy js-only" type="button" data-copy="${esc(site.email)}">${icon('copy')}<span>Copy</span></button>
@@ -181,9 +184,10 @@ const contact = () => panel({
       <p class="panel__note">${icon('pin')} ${site.location} · India Standard Time (UTC+5:30)</p>`,
 });
 
-const panels = () => [work(), ...PROJECTS.map(project), about(), experiencePanel(), skills(), education(), contact()].join('\n\n');
+// in the order of the tiles: About, Experience, Work (then each project), Skills, Education, Contact
+const panels = () => [about(), experiencePanel(), work(), ...PROJECTS.map(project), skills(), education(), contact()].join('\n\n');
 
 // panel ids, for the router and the tests
-const PANEL_IDS = ['work', ...PROJECTS.map((p) => p.slug), 'about', 'experience', 'skills', 'education', 'contact'];
+const PANEL_IDS = ['about', 'experience', 'work', ...PROJECTS.map((p) => p.slug), 'skills', 'education', 'contact'];
 
 module.exports = { panels, PANEL_IDS, TONE };

@@ -39,6 +39,19 @@ The owner's brief: the long scrolling page felt heavy, cluttered and "AI generat
 | The social card (og.jpg) still showed the old uppercase, gradient style | Re-rendered in the home screen's look |
 | html-validate: seven identical "More projects" landmarks, and unescaped `&` in some text | The pager is no longer a landmark; text from the data is escaped |
 
+## Owner review: order, links, animation and tidier panels
+
+| Asked | Done |
+| --- | --- |
+| Order: About, Experience, Work, Skills, Education, Contact | The tiles and the panels follow it |
+| LinkedIn and Gmail beside the résumé, at the top | LinkedIn, Email and Résumé in the top bar. On desktops the email address shows in full; on tablets it reads "Email"; on phones all three are round icon buttons with names for screen readers |
+| Cards that open with an animation | Opened from a tile, the panel's card grows out of the tile, and its content fades in once it has mostly grown; closing shrinks it back into the tile. None under reduced motion |
+| Experience simpler and better organised | A timeline: dates in their own column, a line joining the roles with a filled dot for the current one, then the role, company, one line and the achievements. Wider panel on desktops |
+| Every section, minimal and organised | Each panel opens with its title and one grey line saying what it holds. About drops the "path so far" list (Experience and Education already tell it) and keeps the intro, "How I work" and "What's next". Education shows the specialisation and CGPA as two small boxes, and certifications with a tick. Skills gets the wider panel |
+| Open the site at gaurangg123.github.io | The site is built for the root address; the old `/portfoliowebiste/` address forwards. The repository rename makes it live there |
+
+Found and fixed during this round: "Dec 2023 – Jan 2024" ran into the timeline dot (wider date column); the closing animation was cut short because Back fires two events (only the first now acts).
+
 ## Automated layout checks (final run)
 
 **96 / 96 screens clean**: the home screen and nine panels at 8 sizes in dark, plus the home screen and Work in light (1920×1080, 1440×900, 1366×768, 1024×768, 768×1024, 430×932, 402×874, 375×667). No sideways overflow, nothing past the right edge, no clipped text, no broken images, no targets under 24px, no console errors, and the home screen never scrolls. Details are in `qa/screenshots/layout-checks.json`.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local preview that behaves like GitHub Pages for this repository:
-//   - the site is served under /portfoliowebiste/ (the repository subpath)
+//   - the site is served under its base path (src/data/site.js: '/' for a user site)
 //   - a folder URL serves its index.html; a missing path serves 404.html with status 404
 // Usage: node tools/serve.js [port] [--watch]
 //   --watch rebuilds the pages (node tools/build.js) when a file in src/ changes.
@@ -12,7 +12,7 @@ const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const BASE = '/portfoliowebiste/';
+const BASE = require('../src/data/site.js').basePath;
 const args = process.argv.slice(2);
 const PORT = Number(args.find((a) => /^\d+$/.test(a)) || process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -39,7 +39,7 @@ function send(req, res, status, file) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/' || url.pathname === BASE.slice(0, -1)) { res.writeHead(302, { Location: BASE }); return res.end(); }
+  if (BASE !== '/' && (url.pathname === '/' || url.pathname === BASE.slice(0, -1))) { res.writeHead(302, { Location: BASE }); return res.end(); }
   const notFound = () => send(req, res, 404, path.join(ROOT, '404.html'));
   if (!url.pathname.startsWith(BASE)) return notFound();
   let rel;

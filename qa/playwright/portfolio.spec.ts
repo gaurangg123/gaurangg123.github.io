@@ -2,7 +2,7 @@
 import { test, expect, Page } from '@playwright/test';
 
 const RESUME = 'https://drive.google.com/file/d/1LbktI3_wzj6RZ04ig9SzPOV6p41pssqJ/view?usp=sharing';
-const TILES = ['work', 'about', 'experience', 'skills', 'education', 'contact'];
+const TILES = ['about', 'experience', 'work', 'skills', 'education', 'contact'];
 const PROJECTS = ['knowledge-portal', 'business-sheet', 'contract-intelligence', 'resume-matching', 'data-migration', 'bug-detailer', 'web-app-builder'];
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 640;
 const canHover = (page: Page) => page.evaluate(() => matchMedia('(hover: hover)').matches);
@@ -35,12 +35,19 @@ test.describe('home screen', () => {
     expect(problems).toEqual([]);
   });
 
-  test('the top bar: brand, the résumé as given, and the theme switch', async ({ page }) => {
+  test('the top bar: brand, LinkedIn, email, the résumé as given, and the theme switch', async ({ page }) => {
     await page.goto('./');
-    const resume = page.locator('.top__link');
+    const links = page.locator('.top__link');
+    await expect(links).toHaveCount(3);
+    await expect(links.nth(0)).toHaveAttribute('href', 'https://www.linkedin.com/in/gaurang-ashava/');
+    await expect(links.nth(1)).toHaveAttribute('href', 'mailto:gaurangashava@gmail.com');
+    const resume = links.nth(2);
     await expect(resume).toHaveAttribute('href', RESUME);
     await expect(resume).toHaveAttribute('target', '_blank');
     await expect(resume).toHaveAttribute('rel', 'noopener noreferrer');
+    // each has a name, even where only its icon shows
+    for (const name of [/LinkedIn/, /Email|gaurangashava@gmail\.com/, /Résumé/]) await expect(page.getByRole('link', { name })).toBeVisible();
+    for (const l of await links.all()) expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(40);
     await expect(page.locator('.top__brand')).toHaveAttribute('href', './');
     const btn = page.locator('[data-theme-toggle]');
     expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(40);
@@ -67,6 +74,25 @@ test.describe('panels', () => {
       await expect(tile).toBeFocused();
     }
     expect(problems).toEqual([]);
+  });
+
+  test('opened from a tile, the panel grows out of it and shrinks back into it', async ({ page }) => {
+    await page.goto('./');
+    const tile = page.locator('.tile[href="#experience"]');
+    const t = (await tile.boundingBox())!;
+    await tile.click();
+    const box = page.locator('#experience .panel__box');
+    // the animation starts from the tile's own box
+    const first = await box.evaluate((el) => { const a = el.getAnimations()[0]; if (!a) return null; a.pause(); a.currentTime = 0; const r = el.getBoundingClientRect(); a.play(); return { w: r.width, h: r.height, x: r.left, y: r.top }; });
+    expect(first, 'the card animates').not.toBeNull();
+    for (const k of ['w', 'h', 'x', 'y'] as const) expect(Math.abs(first![k] - { w: t.width, h: t.height, x: t.x, y: t.y }[k]), k).toBeLessThan(2);
+    await box.evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)));
+    expect((await box.boundingBox())!.width).toBeGreaterThan(t.width * 1.5);
+    await page.keyboard.press('Escape');
+    // while it shrinks it is still on screen, then it is gone
+    await expect(page.locator('#experience')).toHaveClass(/is-open/);
+    await expect(openPanel(page)).toHaveCount(0);
+    await expect(tile).toBeFocused();
   });
 
   test('the close button, and a click outside the card, close the panel', async ({ page }) => {
@@ -235,7 +261,7 @@ test.describe('addresses', () => {
       await expect(page.locator('#' + id)).toHaveClass(/is-open/);
       await page.keyboard.press('Escape');
       await expect(openPanel(page)).toHaveCount(0);
-      expect(page.url()).toMatch(/\/portfoliowebiste\/$/);
+      expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/');
     }
     await page.goto('./#nothing-here');
     await expect(openPanel(page)).toHaveCount(0);
@@ -244,15 +270,30 @@ test.describe('addresses', () => {
   test('old case-study, Work and Query addresses forward to the right place', async ({ page }) => {
     for (const slug of PROJECTS.slice(0, 5)) {
       await page.goto(`./work/${slug}/`);
-      await expect(page).toHaveURL(new RegExp(`/portfoliowebiste/#${slug}$`));
+      await expect(page).toHaveURL(new RegExp(`:\\d+/#${slug}$`));
       await expect(page.locator('#' + slug)).toHaveClass(/is-open/);
     }
     await page.goto('./work/');
-    await expect(page).toHaveURL(/\/portfoliowebiste\/#work$/);
+    await expect(page).toHaveURL(/:\d+\/#work$/);
     await expect(page.locator('#work')).toHaveClass(/is-open/);
     await page.goto('./query-engineer/');
-    await expect(page).toHaveURL(/\/portfoliowebiste\/$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
     await expect(openPanel(page)).toHaveCount(0);
+  });
+
+  test('the old /portfoliowebiste/ address forwards to the same place at the root', async ({ page }) => {
+    await page.goto('./portfoliowebiste/');
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Gaurang Ashava' })).toBeVisible();
+    await page.goto('./portfoliowebiste/#contact');
+    await expect(page).toHaveURL(/:\d+\/#contact$/);
+    await expect(page.locator('#contact')).toHaveClass(/is-open/);
+    // deeper old addresses go through the 404 page, then on to their new place
+    await page.goto('./portfoliowebiste/work/knowledge-portal/');
+    await expect(page).toHaveURL(/:\d+\/#knowledge-portal$/);
+    await expect(page.locator('#knowledge-portal')).toHaveClass(/is-open/);
+    await page.goto('./portfoliowebiste/query-engineer/');
+    await expect(page).toHaveURL(/:\d+\/$/);
   });
 
   test('old homepage links point at their new panels', async ({ page }) => {

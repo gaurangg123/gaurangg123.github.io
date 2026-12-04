@@ -1,6 +1,6 @@
 # Functional test report — DataForge 3.0 (one-screen tiles)
 
-The checks below ran on the production build. It was served under `/portfoliowebiste/` by `tools/serve.js`, which mimics GitHub Pages: folder URLs serve `index.html`, a path without its trailing slash redirects, and missing paths get `404.html`.
+The checks below ran on the production build. It was served at the root (the site's new address is `https://gaurangg123.github.io/`) by `tools/serve.js`, which mimics GitHub Pages: folder URLs serve `index.html`, a path without its trailing slash redirects, and missing paths get `404.html`.
 
 **Browser:** Chromium 1243 via Playwright 1.63, in three projects:
 
@@ -15,9 +15,9 @@ The checks below ran on the production build. It was served under `/portfolioweb
 | `npm run build` | **Pass** |
 | `npm run lint` (ESLint 10) | **Pass**: no problems |
 | `npm run typecheck` (TypeScript, strict `checkJs`) | **Pass** |
-| `npm run validate:html` (html-validate) | **Pass**: the homepage, the 404 page and the seven redirect pages |
+| `npm run validate:html` (html-validate) | **Pass**: the homepage, the 404 page and the eight redirect pages |
 | `npm run test:unit` | **Pass**: 18 / 18 (content guardrails and theme contrast) |
-| `npm run test:e2e` | **Pass**: 127 passed, 0 failed, 3 skipped by design |
+| `npm run test:e2e` | **Pass**: 131 passed, 0 failed, 3 skipped by design |
 
 The three skipped tests run only on the desktop project: two keyboard tests (Tab stays inside a panel; the skip link comes first), and the second half of the close test, a click outside the card, which isn't possible on a phone, where the panel fills the screen. The first half of that test (the close button) runs on the phone before the skip.
 
@@ -26,6 +26,9 @@ The three skipped tests run only on the desktop project: two keyboard tests (Tab
 | Check | Result |
 | --- | --- |
 | The home screen fits one screen at all 13 sizes: name, line, sphere and all six tiles whole, no scrolling | **Pass** |
+| The tiles are in the owner's order: About, Experience, Work, Skills, Education, Contact | **Pass** |
+| The top bar links LinkedIn, email (mailto) and the résumé, each with a name even where only its icon shows on phones | **Pass** |
+| Opened from a tile, the panel's card starts exactly on the tile's box and grows to full size; closing shrinks it back before it disappears | **Pass** |
 | Each tile opens its panel as a modal dialog named by its heading; the address shows it | **Pass** |
 | Escape, the close button, a click outside the card, and Back each close a panel; focus returns to the tile | **Pass** |
 | Forward reopens a panel | **Pass** |
@@ -40,6 +43,7 @@ The three skipped tests run only on the desktop project: two keyboard tests (Tab
 | The résumé link is the supplied Google Drive viewing URL, opened in a new tab, everywhere | **Pass** |
 | A panel's address opens it directly; closing leaves a clean address; an unknown fragment shows the home screen | **Pass** |
 | Old case-study addresses (`work/<slug>/`), `work/` and `query-engineer/` forward to the right place | **Pass** |
+| The old `/portfoliowebiste/` address forwards to the root, keeping its fragment; deeper old addresses (`/portfoliowebiste/work/knowledge-portal/`) reach their panel | **Pass** (locally; on GitHub only once the repository is renamed) |
 | Old homepage links (`#/trk-02`, `#projects`, `#expertise`, `#px-<slug>`, `#architecture`, `#query`, `#top`) open the right panel or the home screen | **Pass** |
 | A missing page returns the 404 page (status 404) with a way home | **Pass** |
 | Theme switch: light and dark, the circular reveal leaves nothing behind, the choice is remembered | **Pass** |

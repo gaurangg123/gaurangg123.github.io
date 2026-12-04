@@ -1,5 +1,5 @@
 // Playwright end-to-end tests. The site is served exactly as GitHub Pages serves it:
-// under /portfoliowebiste/, with 404.html for missing paths (tools/serve.js).
+// at the root of the host, with 404.html for missing paths (tools/serve.js).
 //   npm run test:e2e
 import { defineConfig, devices } from '@playwright/test';
 
@@ -13,13 +13,13 @@ export default defineConfig({
   workers: 4,
   reporter: [['list']],
   use: {
-    baseURL: `http://127.0.0.1:${PORT}/portfoliowebiste/`,
+    baseURL: `http://127.0.0.1:${PORT}/`,
     trace: 'off',
   },
   webServer: {
     command: `node tools/serve.js ${PORT}`,
     cwd: '..',
-    url: `http://127.0.0.1:${PORT}/portfoliowebiste/`,
+    url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: true,
   },
   projects: [

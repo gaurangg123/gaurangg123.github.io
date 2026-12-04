@@ -7,7 +7,7 @@ module.exports = [
   { ignores: ['node_modules/', 'assets/js/', 'test-results/', 'playwright-report/', 'deliverables/', '**/*.ts'] },
   js.configs.recommended,
   {
-    files: ['src/scripts/**/*.js', 'assets/walkthroughs/**/*.js'],
+    files: ['src/scripts/**/*.js'],
     languageOptions: { ecmaVersion: 2020, sourceType: 'script', globals: { ...globals.browser, module: 'readonly' } },
   },
   {

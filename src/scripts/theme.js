@@ -9,7 +9,7 @@
   var current = function () { return DF.root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
   var render = function () {
     var t = current();
-    if (meta) meta.setAttribute('content', t === 'light' ? '#F5F7FB' : '#05070D');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#FFFFFF' : '#0A0A0A');
     DF.each(document.querySelectorAll('[data-theme-toggle]'), function (b) {
       b.setAttribute('aria-pressed', String(t === 'light'));
       var l = b.querySelector('[data-theme-label]');

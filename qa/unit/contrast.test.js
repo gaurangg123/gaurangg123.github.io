@@ -24,17 +24,24 @@ const lum = (hex) => {
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 for (const [name, t] of [['dark', dark], ['light', light]]) {
-  test(`${name} theme: text, links and accents meet WCAG AA on every surface`, () => {
-    for (const bg of ['bg-0', 'bg-1', 'card', 'elev']) {
+  test(`${name} theme: text, muted text and the accent meet WCAG AA on every surface`, () => {
+    for (const bg of ['bg', 'surface', 'raise']) {
       assert.ok(t[bg], `${name}: --${bg} is a hex colour`);
-      for (const fg of ['text', 'text-2', 'cyan', 'violet-tx', 'green', 'amber']) {
+      for (const fg of ['text', 'muted', 'accent']) {
         assert.ok(t[fg], `${name}: --${fg} is a hex colour`);
         const r = ratio(t[fg], t[bg]);
         assert.ok(r >= 4.5, `${name}: --${fg} ${t[fg]} on --${bg} ${t[bg]} is ${r.toFixed(2)}:1`);
       }
     }
-    // text on the accent fill (primary buttons)
-    const onAccent = ratio(t['on-accent'], t.cyan);
-    assert.ok(onAccent >= 4.5, `${name}: --on-accent on --cyan is ${onAccent.toFixed(2)}:1`);
+    // selected text: --on-accent on --accent; primary buttons: --bg on --text
+    const onAccent = ratio(t['on-accent'], t.accent);
+    assert.ok(onAccent >= 4.5, `${name}: --on-accent on --accent is ${onAccent.toFixed(2)}:1`);
+    assert.ok(ratio(t.bg, t.text) >= 4.5, `${name}: --bg on --text`);
+  });
+
+  test(`${name} theme: borders are visible against the page`, () => {
+    // the stronger outline (hovered tiles use --text) stays distinct from the page; the
+    // tiles and buttons are identified by their text, so this is a legibility floor
+    assert.ok(ratio(t['line-2'], t.bg) >= 1.5, `${name}: --line-2 on --bg`);
   });
 }

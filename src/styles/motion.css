@@ -1,58 +1,20 @@
-/* ---------- motion ----------
-   Everything that moves is gated by the visitor's reduced-motion setting (the old
-   html.motion-off guard stays harmless: nothing sets it now). Continuous loops run
-   only while their section is on screen (.is-visible, set by src/scripts/reveal.js). */
-
-/* sections settle in the first time they are scrolled to (only below the first screen) */
-@media (prefers-reduced-motion: no-preference) {
-  html.js .reveal { opacity: 0; transform: translateY(16px); }
-  html.js .reveal.is-in {
-    opacity: 1; transform: none;
-    transition: opacity 420ms ease, transform 520ms var(--ease-out);
-    transition-delay: calc(var(--i, 0) * 55ms);
-  }
-
-  html:not(.motion-off) .hero__caret { animation: caret 1.05s steps(1, end) infinite; }
-  html:not(.motion-off) .hero__scroll-line::after { animation: scroll-cue 2.2s var(--ease-in-out) infinite; }
-
-  /* page to page: the project name travels from its card into the case-study title */
-  @view-transition { navigation: auto; }
-  ::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  ::view-transition-old(root) { animation-duration: 180ms; }
-  ::view-transition-new(root) { animation-duration: 300ms; }
-  .rail { view-transition-name: site-rail; }
-  .fab { view-transition-name: site-menu; }
-  [data-vt] { view-transition-class: project-name; }
-  [data-vt="knowledge-portal"] { view-transition-name: name-knowledge-portal; }
-  [data-vt="business-sheet"] { view-transition-name: name-business-sheet; }
-  [data-vt="contract-intelligence"] { view-transition-name: name-contract-intelligence; }
-  [data-vt="resume-matching"] { view-transition-name: name-resume-matching; }
-  [data-vt="data-migration"] { view-transition-name: name-data-migration; }
-  ::view-transition-old(.project-name), ::view-transition-new(.project-name) { width: auto; height: 100%; }
-}
-/* the theme switch (src/scripts/theme.js): the whole page is one picture that the new
-   theme reveals in a circle, so nothing else animates in between */
+/* ---------- motion, the theme switch, and print ---------- */
+/* the theme switch (src/scripts/theme.js): the new theme spreads in a circle */
 html.theme-switching::view-transition-old(root), html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html.theme-switching .rail, html.theme-switching .fab, html.theme-switching [data-vt] { view-transition-name: none; }
 html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
 /* browsers without view transitions: a short fade of the colours instead */
 html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
-  transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease, fill 360ms ease, stroke 360ms ease, box-shadow 360ms ease !important;
+  transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease, fill 360ms ease, stroke 360ms ease !important;
 }
-@keyframes caret { 50% { opacity: 0; } }
-@keyframes scroll-cue { 0% { top: -40%; } 100% { top: 100%; } }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- print: the content, on paper ---------- */
+/* ---------- print: every panel, open, on paper ---------- */
 @media print {
-  :root { --bg-0: #FFFFFF; --text: #000000; --text-2: #333333; --card: #FFFFFF; --border: #CCCCCC; }
-  body { background: #FFFFFF; color: #000000; }
-  body::before, .arch__stage, .rail, .fab, .sheet, .masthead, .ribbon-wrap, .hero__art, .hero__scrim, .hero__scroll, .hero__vert, .to-top, .contact__signal, .contact__copy, .filters, .demo-btn, .audio, .theme-btn, .qe__net, .qe__form { display: none !important; }
-  .section, .hero { min-height: 0; padding-block: 24px; }
-  .hero__name, .sec-head__title em, .hero__sub, .contact__title em { color: #000000 !important; background: none !important; }
-  a { color: #000000; }
-  .reveal { opacity: 1 !important; transform: none !important; }
+  :root { --bg: #FFFFFF; --surface: #FFFFFF; --text: #000000; --muted: #333333; --line: #CCCCCC; }
+  .top__tools, .intro__art, .tiles, .panel__close, .panel__back, .work__peek, .copy, .skip { display: none !important; }
+  .panel { position: static !important; display: block !important; padding: 0 !important; background: none !important; }
+  .panel__box { max-height: none !important; box-shadow: none !important; border: 0 !important; }
+  .panel + .panel { break-before: page; }
 }

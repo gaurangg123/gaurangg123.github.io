@@ -10,11 +10,19 @@ const { PROJECTS } = require('../../src/data/projects.js');
 const domains = require('../../src/data/domains.js');
 const roles = require('../../src/data/experience.js');
 const edu = require('../../src/data/education.js');
+const { PANEL_IDS } = require('../../src/components/panels.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const RESUME = 'https://drive.google.com/file/d/1LbktI3_wzj6RZ04ig9SzPOV6p41pssqJ/view?usp=sharing';
 const built = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const pages = ['index.html', '404.html', ...PROJECTS.filter((p) => p.type === 'Company project').map((p) => `work/${p.slug}/index.html`)];
+const COMPANY = PROJECTS.filter((p) => p.type === 'Company project');
+const pages = ['index.html', '404.html'];
+const home = built('index.html');
+/** the HTML of one panel on the homepage */
+const panel = (id) => {
+  const start = home.indexOf(`<section class="panel`, home.indexOf(`id="${id}" data-panel`) - 80);
+  return home.slice(start, home.indexOf('</section>', start));
+};
 
 test('the résumé link is the supplied Drive viewing URL, everywhere', () => {
   assert.equal(site.resume, RESUME);
@@ -27,6 +35,27 @@ test('the résumé link is the supplied Drive viewing URL, everywhere', () => {
   }
 });
 
+test('the homepage has one panel per tile and per project', () => {
+  assert.deepEqual(PANEL_IDS, ['work', ...PROJECTS.map((p) => p.slug), 'about', 'experience', 'skills', 'education', 'contact']);
+  for (const id of PANEL_IDS) assert.match(home, new RegExp(`<section class="panel[^"]*" id="${id}" data-panel aria-labelledby="${id}-t"`), id);
+  for (const id of ['work', 'about', 'experience', 'skills', 'education', 'contact']) assert.match(home, new RegExp(`<a class="tile" href="#${id}">`), `tile ${id}`);
+  for (const p of PROJECTS) assert.match(panel('work'), new RegExp(`href="#${p.slug}"`), `Work lists ${p.slug}`);
+});
+
+test('old addresses forward to their panels', () => {
+  for (const p of COMPANY) {
+    const html = built(`work/${p.slug}/index.html`);
+    assert.match(html, new RegExp(`content="0; url=\\.\\./\\.\\./#${p.slug}"`), p.slug);
+    assert.match(html, /<meta name="robots" content="noindex" \/>/);
+  }
+  assert.match(built('work/index.html'), /url=\.\.\/#work"/);
+  assert.match(built('query-engineer/index.html'), /url=\.\.\/"/);
+  // the sitemap lists only real pages
+  const sitemap = built('sitemap.xml');
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 1);
+  assert.match(sitemap, new RegExp(`<loc>${site.siteUrl}</loc>`));
+});
+
 test('the designation and education facts are the verified ones', () => {
   assert.equal(site.role, 'GET – Data and AI Engineer');
   assert.equal(roles[0].role, 'GET – Data and AI Engineer');
@@ -34,6 +63,7 @@ test('the designation and education facts are the verified ones', () => {
   assert.equal(edu.degree.cgpa, '8.68');
   assert.equal(edu.degree.specialization, 'Big Data Analytics');
   assert.equal(edu.certifications.length, 2);
+  assert.match(panel('education'), /8\.68 \/ 10/);
 });
 
 test('statuses are only the confirmed ones', () => {
@@ -42,64 +72,71 @@ test('statuses are only the confirmed ones', () => {
     'knowledge-portal': null, 'business-sheet': null, 'contract-intelligence': null,
     'resume-matching': 'Live in production', 'data-migration': 'Completed', 'bug-detailer': null, 'web-app-builder': null,
   });
+  // and the pages show no other
+  assert.deepEqual([...new Set([...home.matchAll(/class="status status--\w+">([^<]+)</g)].map((m) => m[1]))].sort(), ['Completed', 'Live in production']);
 });
 
-test('no invented metrics, percentages, dates or UAT wording in project content', () => {
+test('no invented metrics, percentages, dates or UAT wording', () => {
   const words = JSON.stringify(PROJECTS) + JSON.stringify(domains) + JSON.stringify(roles);
   // the one percentage on the site is the sample "Members get 10% off" input of an experiment
-  assert.doesNotMatch(words.replace(/10% off/g, ''), /\d+(\.\d+)?\s?%/, 'no percentage claims');
-  assert.doesNotMatch(words, /\bUAT\b|user acceptance/i, 'no UAT wording');
-  assert.doesNotMatch(words, /\b(accuracy|adoption|users served|saved \d|hours saved|ROI)\b/i, 'no impact metrics');
-  assert.doesNotMatch(words, /\b(deployed on|went live on|launched in) \w+ \d{4}/i, 'no production dates');
+  for (const text of [words, home]) {
+    assert.doesNotMatch(text.replace(/10% off/gi, ''), /\d+(\.\d+)?\s?%/, 'no percentage claims');
+    assert.doesNotMatch(text, /\bUAT\b|user acceptance/i, 'no UAT wording');
+    assert.doesNotMatch(text, /\b(adoption|users served|saved \d|hours saved|ROI)\b/i, 'no impact metrics');
+    assert.doesNotMatch(text, /\b(deployed on|went live on|launched in) \w+ \d{4}/i, 'no production dates');
+  }
   for (const page of pages) assert.doesNotMatch(built(page), /skill[^<]{0,20}\d{2,3}\s?%|proficiency/i, `${page}: no skill percentages`);
 });
 
-test('only Data Migration lists technologies; the rest say they are unconfirmed', () => {
-  for (const p of PROJECTS.filter((x) => x.type === 'Company project')) {
-    if (p.slug === 'data-migration') assert.ok(Array.isArray(p.tech) && p.tech.includes('Snowflake'));
-    else assert.equal(p.tech, null, p.slug);
+test('only Data Migration lists technologies', () => {
+  for (const p of COMPANY) {
+    if (p.slug === 'data-migration') {
+      assert.ok(Array.isArray(p.tech) && p.tech.includes('Snowflake'));
+      assert.match(panel(p.slug), /<dt>Tools<\/dt>/);
+    } else {
+      assert.equal(p.tech, null, p.slug);
+      assert.doesNotMatch(panel(p.slug), /<dt>Tools<\/dt>/, p.slug);
+    }
   }
-  assert.match(built('work/knowledge-portal/index.html'), /Stack details not yet published/);
 });
 
-test('company projects claim no public repository or live demo', () => {
-  for (const p of PROJECTS.filter((x) => x.type === 'Company project')) {
+test('company projects are drawings, not screenshots, with no public code or demo', () => {
+  for (const p of COMPANY) {
     assert.equal(p.repo, null); assert.equal(p.demo, null);
-    const html = built(`work/${p.slug}/index.html`);
-    assert.match(html, /Repository<\/b>Not public/);
-    assert.doesNotMatch(html, /github\.com\/[^"]*\/(knowledge|business|contract|resume|data-migration)/i);
+    const html = panel(p.slug);
+    assert.match(html, /the code and the app aren’t public/);
+    assert.match(html, /not a screenshot/);
+    assert.doesNotMatch(html, /<img\b/, `${p.slug}: no images`);
+    assert.doesNotMatch(html, /github\.com/i);
   }
+  for (const p of PROJECTS.filter((x) => x.type !== 'Company project')) assert.match(panel(p.slug), /The example is made up, to show the idea\. This isn’t a live tool\./);
 });
 
-test('walkthroughs are never presented as recordings and never autoplay', () => {
+test('nothing is presented as a recording, plays sound or video, or sends a form', () => {
   for (const page of pages) {
     const html = built(page);
     assert.doesNotMatch(html, /screen recording|real recording|live product/i, page);
-    assert.doesNotMatch(html, /<(video|audio)[^>]*\bautoplay\b/i, page);
+    assert.doesNotMatch(html, /<(video|audio|iframe)\b/i, page);
+    assert.doesNotMatch(html, /<form\b/, `${page}: no contact form`);
   }
-  assert.doesNotMatch(built('index.html'), /<audio\b/, 'no audio player on the homepage');
 });
 
-test('no contact form: the only form is the Query page\'s question box, which sends nothing', () => {
-  for (const page of pages) assert.doesNotMatch(built(page), /<form\b/, page);
-  const q = built('query-engineer/index.html');
-  const forms = [...q.matchAll(/<form\b[^>]*>/g)].map((m) => m[0]);
-  assert.equal(forms.length, 1);
-  assert.match(forms[0], /data-qe-form/);
-  assert.doesNotMatch(forms[0], /action=|method=/);
+test('removed features stay removed: no Query the Engineer, case studies, walkthroughs or architecture', () => {
+  for (const page of pages) {
+    const html = built(page);
+    assert.doesNotMatch(html, /Query the Engineer|data-qe-|walkthrough|data-scrolly|id="architecture"|id="terminal"/i, page);
+    assert.doesNotMatch(html, /href="[^"]*(work\/[a-z-]+\/|query-engineer\/)"/, `${page}: no links to the old pages`);
+    assert.doesNotMatch(html, /href="[^"]*#top"|id="top"/, `${page}: no #top`);
+  }
+  assert.ok(!fs.existsSync(path.join(ROOT, 'assets/walkthroughs')), 'the walkthrough player is gone');
+  assert.ok(!fs.existsSync(path.join(ROOT, 'assets/js/query.js')), 'the Query bundle is gone');
 });
 
-test('the old terminal is gone; Query the Engineer is its own page', () => {
-  for (const page of pages) assert.doesNotMatch(built(page), /data-term|id="terminal"|href="[^"]*#terminal"/i, page);
-  const home = built('index.html');
-  assert.match(home, /href="query-engineer\/"[^>]*>Explore Query the Engineer/);
-  assert.match(built('query-engineer/index.html'), /nothing you type is sent anywhere/);
-  assert.doesNotMatch(built('query-engineer/index.html'), /data-qe-ask|data-qe-welcome/);
-  assert.match(built('sitemap.xml'), /query-engineer\//);
-});
-
-test('no link or fragment points at #top', () => {
-  for (const page of pages) assert.doesNotMatch(built(page), /href="[^"]*#top"|id="top"/, page);
+test('the contact panel: email, copy, LinkedIn, GitHub and the résumé; nothing else collects data', () => {
+  const html = panel('contact');
+  assert.match(html, new RegExp(`href="mailto:${site.email}"`));
+  assert.match(html, new RegExp(`data-copy="${site.email}"`));
+  for (const url of [site.linkedin, site.github, site.resume]) assert.ok(html.includes(`href="${url}" target="_blank" rel="noopener noreferrer"`), url);
 });
 
 test('the four disciplines list exactly the approved tools', () => {
@@ -111,34 +148,19 @@ test('the four disciplines list exactly the approved tools', () => {
   });
 });
 
-test('the architecture uses the agreed description and only supported technologies', () => {
-  const arch = require('../../src/data/architecture.js');
-  assert.equal(arch.note, 'An illustrative view of how data engineering, AI and automation can work together to transform raw information into actionable insights.');
-  assert.equal(arch.stages.length, 7);
-  const tech = arch.stages.flatMap((s) => s.tech);
-  for (const t of ['Spark', 'Kafka', 'Airflow', 'Kubernetes', 'dbt', 'Prompt Engineering', 'Data Modeling']) assert.ok(!tech.includes(t), t);
+test('the engineering workflow: five stages, the agreed names', () => {
+  const wf = require('../../src/data/workflow.js');
+  assert.deepEqual(wf.stages.map((s) => s.name), ['Understand the problem', 'Design the system', 'Build & engineer', 'Test & validate', 'Deploy & improve']);
+  for (const s of wf.stages) assert.ok(panel('about').includes(s.name.replace(/&/g, '&amp;')), s.key);
 });
 
-test('the engineering workflow: five stages, the agreed lines, documented examples only', () => {
-  const wf = require('../../src/data/workflow.js');
-  assert.equal(wf.stages.length, 5);
-  assert.deepEqual(wf.stages.map((s) => s.name), ['Understand the problem', 'Design the system', 'Build & engineer', 'Test & validate', 'Deploy & improve']);
-  const lines = [
-    'Understand business requirements, data sources, constraints and desired outcomes',
-    'Plan the architecture, technology stack, data flow and implementation strategy',
-    'Develop data pipelines, applications, AI capabilities and automation workflows',
-    'Validate functionality, data quality, performance, accuracy and reliability',
-    'Deploy the solution, monitor its performance and continuously improve it',
-  ];
-  wf.stages.forEach((s, i) => assert.ok(s.what.startsWith(lines[i]), s.key));
-  assert.match(wf.note, /not every activity applies to every project/i);
-  const slugs = PROJECTS.map((p) => p.slug);
-  const allowed = new Set([...domains.flatMap((d) => d.tech), 'SQL', 'Python', 'Requirement documents', 'Snowflake', 'ETL/ELT', 'ETL / ELT', 'Data Pipelines', 'Data Warehousing',
-    'Databricks', 'Generative AI', 'LLMs', 'RAG', 'AI Agents', 'Model Evaluation', 'Testing and debugging', 'Stakeholder feedback', 'Iterative releases', 'Documentation']);
-  for (const s of wf.stages) {
-    for (const t of s.tools) assert.ok(allowed.has(t), `${s.key}: ${t}`);
-    const [, link] = s.example;
-    assert.ok(slugs.some((slug) => link.includes(slug)), `${s.key}: example links a documented project`);
+test('every page loads only the fonts it uses', () => {
+  for (const page of pages) {
+    const html = built(page);
+    assert.match(html, /rel="preload" href="[^"]*metropolis-latin-700\.woff2"/);
+    assert.doesNotMatch(html, /space-grotesk|jetbrains/i);
   }
-  assert.doesNotMatch(JSON.stringify(wf), /\d+(\.\d+)?\s?%/, 'no percentage claims');
+  const css = built('assets/css/dataforge.css');
+  assert.doesNotMatch(css, /transition:\s*all\b/, 'no transition: all');
+  assert.doesNotMatch(css, /space-grotesk|jetbrains/i);
 });

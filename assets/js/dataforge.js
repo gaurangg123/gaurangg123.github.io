@@ -18,15 +18,6 @@
     else if (mq.addListener) mq.addListener(fn);
   };
 
-  /* smooth in-page scrolling only after the arrival scroll (see base.css) */
-  var loaded = function () { requestAnimationFrame(function () { root.classList.add('is-loaded'); }); };
-  if (document.readyState === 'complete') loaded(); else window.addEventListener('load', loaded);
-
-  /** the page URL without a fragment that only meant "the top" */
-  var dropTopHash = function () {
-    if (location.hash === '#top' && history.replaceState) history.replaceState(history.state, '', location.pathname + location.search);
-  };
-
   window.DF = {
     root: root,
     reduce: reduce,
@@ -44,25 +35,9 @@
       new IntersectionObserver(function (entries) {
         fn(entries[entries.length - 1].isIntersecting);
       }, { rootMargin: margin || '0px' }).observe(el);
-    },
-    /**
-     * Back to the top of the page: smooth unless motion is reduced, focus returns to the
-     * start of the page for keyboard users, and no "#top" is added to the address.
-     * @param {boolean} [home] called from the wordmark
-     */
-    toTop: function (home) {
-      // from the wordmark, a section fragment ("#projects") becomes a new, clean history
-      // entry, so Back returns to that section; a bare "#top" is simply dropped
-      if (home && location.hash && location.hash !== '#top' && history.pushState) history.pushState(null, '', location.pathname + location.search);
-      else dropTopHash();
-      window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
-      // focus the home link that is showing (the rail's mark, or the masthead on small screens)
-      var start = /** @type {HTMLElement|undefined} */ (Array.prototype.filter.call(document.querySelectorAll('[data-home-link]'), function (/** @type {HTMLElement} */ el) { return !!el.offsetParent && !el.closest('[data-sheet]'); })[0]);
-      if (start) start.focus({ preventScroll: true });
-    },
+    }
   };
 
-  dropTopHash();
   each(document.querySelectorAll('[data-year]'), function (el) { el.textContent = String(new Date().getFullYear()); });
 })();
 
@@ -77,7 +52,7 @@
   var current = function () { return DF.root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
   var render = function () {
     var t = current();
-    if (meta) meta.setAttribute('content', t === 'light' ? '#F5F7FB' : '#05070D');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#FFFFFF' : '#0A0A0A');
     DF.each(document.querySelectorAll('[data-theme-toggle]'), function (b) {
       b.setAttribute('aria-pressed', String(t === 'light'));
       var l = b.querySelector('[data-theme-label]');
@@ -122,157 +97,6 @@
   render();
 })();
 
-/* ===== nav.js ===== */
-/* ---------- navigation: the rail, the small-screen menu, the current section ----------
-   The rail's ink glides to the section being read and its line fills with reading
-   progress. The menu is a modal sheet: Escape or a link closes it, focus returns to
-   the button, and the page behind is inert while it is open. The wordmark and Home go
-   back to the top without adding "#top". */
-(function () {
-  'use strict';
-  var DF = window.DF;
-  var rail = /** @type {HTMLElement|null} */ (document.querySelector('[data-nav]'));
-  if (!rail) return;
-  var railEl = rail;
-
-  /* reading progress: the rail's line and the small-screen back-to-top ring */
-  var fill = /** @type {HTMLElement|null} */ (railEl.querySelector('[data-progress]'));
-  var toTop = /** @type {HTMLElement|null} */ (document.querySelector('[data-to-top]'));
-  var glow = /** @type {HTMLElement|null} */ (document.querySelector('[data-glow]'));
-  var queued = false;
-  var onScroll = function () {
-    queued = false;
-    var y = window.pageYOffset;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    var p = String(max > 0 ? Math.min(1, y / max) : 0);
-    if (fill) fill.style.setProperty('--p', p);
-    if (glow) glow.style.setProperty('--p', p);
-    if (toTop) { toTop.style.setProperty('--p', p); toTop.classList.toggle('is-on', y > window.innerHeight * 0.9); }
-    DF.root.classList.toggle('is-scrolled', y > 8);
-  };
-  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  onScroll();
-
-  /* the last screen holds Contact and the footer together: Contact leaves room for it */
-  var foot = /** @type {HTMLElement|null} */ (document.querySelector('.footer'));
-  if (foot && 'ResizeObserver' in window) {
-    var f = foot;
-    new ResizeObserver(function () { DF.root.style.setProperty('--foot-h', f.offsetHeight + 'px'); }).observe(f);
-  }
-
-  /* small screens: the menu sheet */
-  var btn = /** @type {HTMLButtonElement|null} */ (document.querySelector('[data-menu-btn]'));
-  var sheet = /** @type {HTMLElement|null} */ (document.querySelector('[data-sheet]'));
-  var wide = window.matchMedia('(min-width: 1024px)');
-  var behind = document.querySelectorAll('main, footer, .rail, .masthead, .to-top');
-  var open = false;
-  /** @param {boolean} on @param {boolean} [restore] */
-  var setMenu = function (on, restore) {
-    if (!btn || !sheet) return;
-    open = on;
-    DF.root.classList.toggle('menu-open', on);
-    btn.setAttribute('aria-expanded', String(on));
-    var label = btn.querySelector('[data-menu-label]');
-    if (label) label.textContent = on ? 'Close menu' : 'Open menu';
-    DF.each(behind, function (n) { if (on) n.setAttribute('inert', ''); else n.removeAttribute('inert'); });
-    if (on) {
-      var first = /** @type {HTMLElement|null} */ (sheet.querySelector('a'));
-      if (first) first.focus({ preventScroll: true });
-    } else if (restore) {
-      btn.focus();
-    }
-  };
-  if (btn && sheet) {
-    var b = btn, sh = sheet;
-    b.addEventListener('click', function () { setMenu(!open); });
-    sh.addEventListener('click', function (e) { if (/** @type {Element} */ (e.target).closest('a')) setMenu(false); });
-    document.addEventListener('keydown', function (e) {
-      if (!open) return;
-      if (e.key === 'Escape') { setMenu(false, true); return; }
-      // keep Tab inside the menu and its button
-      if (e.key !== 'Tab') return;
-      var items = /** @type {HTMLElement[]} */ ([b].concat(Array.prototype.slice.call(sh.querySelectorAll('a, button'))));
-      var at = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
-      var next = e.shiftKey ? (at <= 0 ? items.length - 1 : at - 1) : (at === items.length - 1 ? 0 : at + 1);
-      e.preventDefault();
-      items[next].focus();
-    });
-    DF.onMedia(wide, function (e) { if (e.matches && open) setMenu(false); });
-  }
-
-  /* back to the top without "#top": the wordmark and Home when they point at this page,
-     the small-screen button, and the footer link */
-  DF.each(document.querySelectorAll('[data-to-top], [data-to-top-link]'), function (el) {
-    el.addEventListener('click', function () { DF.toTop(); });
-  });
-  DF.each(document.querySelectorAll('[data-home-link]'), function (a) {
-    a.addEventListener('click', function (/** @type {MouseEvent} */ e) {
-      if (a.pathname === location.pathname && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
-        e.preventDefault();
-        if (open) setMenu(false);
-        DF.toTop(true);
-      }
-    });
-  });
-
-  /* the current section: links marked data-spy follow the section being read (see the
-     rule below); the rail's ink glides to it. Between rail sections, the last one stays lit. */
-  var ink = /** @type {HTMLElement|null} */ (railEl.querySelector('.rail__ink'));
-  var links = document.querySelectorAll('a[data-spy]');
-  /** @type {Record<string, HTMLAnchorElement[]>} */
-  var byId = {};
-  DF.each(links, function (a) {
-    var id = a.getAttribute('data-spy');
-    if (!document.getElementById(id)) return;
-    (byId[id] = byId[id] || []).push(a);
-  });
-  var current = '';
-  var moveInk = function () {
-    if (!ink) return;
-    var cur = /** @type {HTMLElement|null} */ (railEl.querySelector('.rail__list .rail__link[aria-current], .rail__list .rail__link[data-context]'));
-    var box = ink.parentElement;
-    if (!cur || !box || !cur.offsetParent) { ink.classList.remove('is-on'); return; }
-    ink.style.setProperty('--y', Math.round(cur.getBoundingClientRect().top - box.getBoundingClientRect().top) + 'px');
-    ink.classList.add('is-on');
-  };
-  /** @param {string} id */
-  var setCurrent = function (id) {
-    if (!id || id === current) return;
-    current = id;
-    if (glow) glow.setAttribute('data-at', id);
-    DF.each(links, function (a) { a.removeAttribute('aria-current'); });
-    if (byId[id]) byId[id].forEach(function (a) { a.setAttribute('aria-current', 'location'); });
-    moveInk();
-  };
-  /* the current section is the last one whose top has passed a line a third of the way
-     down the screen; above the first section (a case study's header) it is the first,
-     and at the very end of the page the last */
-  var ids = Object.keys(byId);
-  var sections = ids.map(function (id) { return /** @type {HTMLElement} */ (document.getElementById(id)); });
-  var spyQueued = false;
-  /* a clicked entry stays current until the visitor scrolls by hand: after the jump, a
-     short section's neighbour may also be near the top of the screen */
-  var lock = '';
-  DF.each(links, function (a) { a.addEventListener('click', function () { lock = a.getAttribute('data-spy') || ''; setCurrent(lock); }); });
-  ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { lock = ''; }, { passive: true }); });
-  var spyNow = function () {
-    spyQueued = false;
-    if (lock) { setCurrent(lock); return; }
-    var line = window.innerHeight * 0.35, hit = ids[0];
-    for (var i = 0; i < sections.length; i++) if (sections[i].getBoundingClientRect().top <= line) hit = ids[i];
-    if (window.pageYOffset + window.innerHeight >= document.documentElement.scrollHeight - 2) hit = ids[ids.length - 1];
-    setCurrent(hit);
-  };
-  if (ids.length) {
-    window.addEventListener('scroll', function () { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spyNow); } }, { passive: true });
-    window.addEventListener('resize', spyNow, { passive: true });
-    spyNow();
-  }
-  window.addEventListener('resize', moveInk, { passive: true });
-  moveInk();
-})();
-
 /* ===== hero-lattice.js ===== */
 /* ---------- hero: the 3D data lattice ----------
    A Fibonacci-sphere shell of nodes around a three-layer neural core, joined by
@@ -284,7 +108,7 @@
    towards it. Colours come from the theme tokens (--lattice-*), so it redraws when
    the theme changes.
 
-   Budget: it animates only while the hero is on screen and the tab is visible;
+   Budget: it animates only while it is on screen, uncovered by a panel, and the tab is visible;
    low-power devices and small screens get fewer nodes and 30 fps; reduced motion
    leaves one still frame. Seeded, so every load looks the same. */
 (function () {
@@ -425,11 +249,10 @@
     var w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return false;
     DPR = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 2);
-    W = w; H = h; small = w < 900;
+    W = w; H = h; small = window.innerWidth < 900;
     cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
-    if (small) { var top = Math.max(120, Math.min(300, w * 0.34)); CX = w * 0.64; CY = 64 + top * 0.55; S = Math.min(w * 0.34, top * 0.62); }
-    else if (w < 1200) { CX = w * 0.78; CY = h * 0.52; S = Math.min(w * 0.215, h * 0.31); }
-    else { CX = w * 0.71; CY = h * 0.5; S = Math.min(w * 0.25, h * 0.34); }
+    // the sphere sits in the middle of its own box, with room around it for the drifting dust
+    CX = w / 2; CY = h / 2; S = Math.min(w, h) * 0.36;
     build();
     return true;
   };
@@ -443,8 +266,6 @@
     g.clearRect(0, 0, W, H);
     var cyy = Math.cos(yaw + oYaw), syy = Math.sin(yaw + oYaw), pp = pitch + oPitch;
     cy = cyy; sy = syy; cp = Math.cos(pp); sp = Math.sin(pp);
-    var scrollLift = Math.min(window.pageYOffset, H) * 0.18;
-    var baseCY = CY; CY = baseCY - scrollLift;
 
     // floor grid
     g.lineWidth = 1;
@@ -557,7 +378,6 @@
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
-    CY = baseCY;
     void time;
   };
 
@@ -612,10 +432,11 @@
     for (var f = 0; f < fired.length; f++) fired[f] = fired[f] > 0.01 ? fired[f] * fade : 0;
   };
   var start = function () {
-    if (running || !DF.motionOn() || !visible || document.hidden) return;
+    if (running || !DF.motionOn() || !visible || covered || document.hidden) return;
     running = true; last = performance.now(); raf = requestAnimationFrame(step);
   };
   var stop = function () { running = false; cancelAnimationFrame(raf); };
+  var covered = false;   // a panel is open over it
   var still = function () { if (layout()) { draw(0); markReady(); } };
   var markReady = function () { if (!ready) { ready = true; cv.classList.add('is-ready'); } };
   var sync = function () { if (DF.motionOn()) start(); else { stop(); still(); } };
@@ -625,6 +446,7 @@
   DF.watch(host, function (on) { visible = on; if (on) sync(); else stop(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else sync(); });
   DF.onMotion(sync);
+  document.addEventListener('df:panel', function (e) { covered = !!(/** @type {CustomEvent} */ (e).detail); if (covered) stop(); else sync(); });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (layout()) draw(0); }).observe(host);
   else window.addEventListener('resize', function () { if (layout()) draw(0); });
   if (window.matchMedia('(pointer: fine)').matches) {
@@ -643,224 +465,6 @@
   sync();
 })();
 
-/* ===== clock.js ===== */
-/* ---------- hero: local time in Pune ---------- */
-(function () {
-  'use strict';
-  var el = document.querySelector('[data-clock]');
-  if (!el || !window.Intl) return;
-  var box = /** @type {HTMLElement} */ (el);
-  var fmt;
-  try { fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }); }
-  catch (e) { return; }
-  var f = fmt;
-  var render = function () {
-    var t = f.format(new Date());
-    box.textContent = t + ' IST';
-  };
-  render();
-  // align to the next minute, then tick each minute
-  window.setTimeout(function () { render(); window.setInterval(render, 60000); }, 60000 - (Date.now() % 60000) + 50);
-})();
-
-/* ===== reveal.js ===== */
-/* ---------- sections settle in; loops run only while on screen ----------
-   Only elements that start below the first screen are held back, and only once.
-   Elements that arrive together follow one another (their --i sets the delay). */
-(function () {
-  'use strict';
-  var DF = window.DF;
-
-  if ('IntersectionObserver' in window && DF.motionOn()) {
-    /** @type {HTMLElement[]} */ var pending = [];
-    /** @param {HTMLElement} el */
-    var show = function (el) {
-      io.unobserve(el);
-      pending.splice(pending.indexOf(el), 1);
-      el.classList.add('is-in');
-      var done = function (/** @type {TransitionEvent} */ ev) {
-        if (ev.target !== el || ev.propertyName !== 'transform') return;
-        el.removeEventListener('transitionend', done);
-        el.classList.remove('reveal', 'is-in');
-      };
-      el.addEventListener('transitionend', done);
-    };
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) show(/** @type {HTMLElement} */ (e.target)); });
-    }, { rootMargin: '0px 0px -4% 0px' });
-    DF.each(document.querySelectorAll('[data-reveal]'), function (el) {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.96 || (el.parentElement && el.parentElement.closest('.reveal'))) return;
-      el.classList.add('reveal');
-      pending.push(el);
-      io.observe(el);
-    });
-    // a fast scroll or a jump to a section can carry an element past the screen between two
-    // frames, so the observer never sees it; anything the reader has already reached is shown
-    var queued = false;
-    var sweep = function () {
-      queued = false;
-      var reached = pending.filter(function (el) { return el.getBoundingClientRect().top < window.innerHeight; });
-      reached.forEach(show);
-      if (!pending.length) window.removeEventListener('scroll', onScroll);
-    };
-    var onScroll = function () { if (!queued) { queued = true; setTimeout(function () { requestAnimationFrame(sweep); }, 120); } };
-    if (pending.length) window.addEventListener('scroll', onScroll, { passive: true });
-    // keyboard: a block that receives focus shows at once, so focus never lands on
-    // content that is still fading in
-    document.addEventListener('focusin', function (e) {
-      var t = /** @type {Element} */ (e.target);
-      var el = t && t.closest ? /** @type {HTMLElement|null} */ (t.closest('.reveal')) : null;
-      if (el && pending.indexOf(el) !== -1) { el.style.transition = 'none'; show(el); el.classList.remove('reveal', 'is-in'); el.style.transition = ''; }
-    });
-  }
-
-  // continuous, decorative loops (the contact rings) only while visible
-  DF.each(document.querySelectorAll('.contact'), function (el) {
-    DF.watch(el, function (on) { el.classList.toggle('is-visible', on); });
-  });
-})();
-
-/* ===== scrolly.js ===== */
-/* ---------- scrollytelling: a pinned picture that follows the words being read ----------
-   In a [data-scrolly] box, the current step is the last [data-step] whose top has passed
-   the middle of the screen. The box gets --progress (0 to 1) and the current step's tone;
-   the step, its [data-step-link] and its [data-scene] are marked, and the counter, name
-   and short line follow. A stage link scrolls its step to just above the middle of the
-   screen and moves focus to it. Without JavaScript every step simply reads in turn. */
-(function () {
-  'use strict';
-  var DF = window.DF;
-  /** @param {number} i */
-  var pad = function (i) { return String(i).padStart(2, '0'); };
-  DF.each(document.querySelectorAll('[data-scrolly]'), function (box) {
-    var steps = /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('[data-step]'));
-    var links = /** @type {NodeListOf<HTMLAnchorElement>} */ (box.querySelectorAll('[data-step-link]'));
-    var scenes = /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('[data-scene]'));
-    var panel = /** @type {HTMLElement|null} */ (box.querySelector('[data-scrolly-panel]'));
-    var count = box.querySelector('[data-step-count]');
-    var name = box.querySelector('[data-step-name]');
-    var short = box.querySelector('[data-step-short]');
-    var n = steps.length;
-    if (!n) return;
-    var cur = -1;
-    box.classList.add('is-live');
-
-    /** @param {number} i */
-    var set = function (i) {
-      if (i === cur) return;
-      cur = i;
-      DF.each(steps, function (s, k) { s.classList.toggle('is-on', k === i); s.classList.toggle('is-done', k < i); });
-      DF.each(links, function (a, k) {
-        if (k === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
-        a.classList.toggle('is-done', k < i);
-      });
-      DF.each(scenes, function (sc, k) { sc.classList.toggle('is-on', k === i); });
-      box.style.setProperty('--progress', String(n > 1 ? i / (n - 1) : 1));
-      var tone = steps[i].getAttribute('data-tone');
-      if (tone && panel) panel.setAttribute('data-tone', tone);
-      if (count) count.textContent = pad(i + 1);
-      if (name) name.textContent = steps[i].getAttribute('data-name') || '';
-      if (short) short.textContent = steps[i].getAttribute('data-short') || '';
-    };
-
-    /* the reading line: the middle of the screen, or just below the picture when it is
-       pinned above the words (phones) */
-    var stacked = function () {
-      if (!panel) return false;
-      var pr = panel.getBoundingClientRect(), sr = steps[0].getBoundingClientRect();
-      return pr.left < sr.right && pr.right > sr.left;
-    };
-    /** @param {boolean} [pinned] where the line will be once the picture is pinned */
-    var lineAt = function (pinned) {
-      if (!stacked() || !panel) return window.innerHeight * 0.5;
-      var stage = /** @type {HTMLElement} */ (panel.parentElement);
-      var bottom = pinned ? (parseFloat(getComputedStyle(stage).top) || 0) + stage.offsetHeight : panel.getBoundingClientRect().bottom;
-      return Math.max(bottom + 72, window.innerHeight * 0.45);
-    };
-    var queued = false;
-    var measure = function () {
-      queued = false;
-      var line = lineAt(), at = 0;
-      for (var k = 0; k < n; k++) if (steps[k].getBoundingClientRect().top <= line) at = k;
-      set(at);
-    };
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(measure); } }, { passive: true });
-    window.addEventListener('resize', measure, { passive: true });
-    measure();
-
-    // a stage link: bring its words to just above the middle of the screen
-    DF.each(links, function (a, k) {
-      a.addEventListener('click', function (/** @type {MouseEvent} */ e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        e.preventDefault();
-        var s = steps[k];
-        // the words land just above the reading line: below the pinned picture on phones
-        var at = stacked() ? lineAt(true) - 48 : window.innerHeight * 0.3;
-        var top = s.getBoundingClientRect().top + window.pageYOffset - at;
-        window.scrollTo({ top: Math.max(0, top), behavior: DF.motionOn() ? 'smooth' : 'auto' });
-        set(k);
-        s.focus({ preventScroll: true });
-      });
-    });
-  });
-})();
-
-/* ===== expertise.js ===== */
-/* ---------- disciplines: each illustration moves while its plate is on screen (or
-   hovered), and stops otherwise, under reduced motion ---------- */
-(function () {
-  'use strict';
-  var DF = window.DF;
-  DF.each(document.querySelectorAll('[data-domain]'), function (dom) {
-    var seen = false, hover = false;
-    var set = function () { dom.classList.toggle('is-live', DF.motionOn() && (hover || seen)); };
-    dom.addEventListener('pointerenter', function (/** @type {PointerEvent} */ e) { if (e.pointerType === 'mouse') { hover = true; set(); } });
-    dom.addEventListener('pointerleave', function () { hover = false; set(); });
-    DF.watch(dom, function (on) { seen = on; set(); }, '0px 0px -15% 0px');
-    DF.onMotion(set);
-  });
-})();
-
-/* ===== projects.js ===== */
-/* ---------- projects: the filters ----------
-   Toggle buttons (aria-pressed) narrow the gallery to one category; the result is
-   announced. A group (featured, more, the lab) hides when nothing in it matches. */
-(function () {
-  'use strict';
-  var DF = window.DF;
-  var box = document.querySelector('[data-explorer]');
-  if (!box) return;
-  var buttons = box.querySelectorAll('button[data-filter]');
-  var cards = /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('[data-mission]'));
-  var groups = /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('[data-group]'));
-  var status = box.querySelector('[data-filter-status]');
-  var total = cards.length;
-
-  /** @param {string} key */
-  var filter = function (key) {
-    var shown = 0;
-    DF.each(buttons, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === key)); });
-    DF.each(cards, function (c) {
-      var on = key === 'all' || (c.getAttribute('data-cats') || '').split(' ').indexOf(key) !== -1;
-      c.hidden = !on;
-      c.classList.remove('is-entering');
-      if (on) {
-        if (DF.motionOn()) { c.style.setProperty('--k', String(shown)); void c.offsetWidth; c.classList.add('is-entering'); }
-        shown++;
-      }
-    });
-    DF.each(groups, function (g) { g.hidden = !g.querySelector('[data-mission]:not([hidden])'); });
-    DF.root.setAttribute('data-filtered', key === 'all' ? '' : key);
-    if (status) {
-      var label = '';
-      DF.each(buttons, function (b) { if (b.getAttribute('data-filter') === key) label = (b.firstChild && b.firstChild.textContent) || ''; });
-      status.textContent = key === 'all' ? 'Showing all ' + total + ' projects' : 'Showing ' + shown + ' of ' + total + ' projects · ' + label.trim();
-    }
-  };
-  DF.each(buttons, function (b) { b.addEventListener('click', function () { filter(b.getAttribute('data-filter') || 'all'); }); });
-  DF.each(cards, function (c) { c.addEventListener('animationend', function () { c.classList.remove('is-entering'); }); });
-})();
-
 /* ===== schematics.js ===== */
 /* ---------- project schematics: each drawing moves only while it is on screen ----------
    and motion is allowed; otherwise it stays a still drawing. */
@@ -872,197 +476,6 @@
     var set = function () { el.classList.toggle('is-live', DF.motionOn() && seen); };
     DF.watch(el, function (on) { seen = on; set(); }, '0px 0px -10% 0px');
     DF.onMotion(set);
-  });
-})();
-
-/* ===== walkthrough-loader.js ===== */
-/* ---------- project walkthroughs ----------
-   The player (assets/walkthroughs/) loads on the first "Watch walkthrough" click, so
-   it costs nothing until someone asks for one. It never starts on its own. Paths
-   resolve from this script's own URL, so they work on every page and base path. */
-(function () {
-  'use strict';
-  var DF = window.DF;
-  var script = /** @type {HTMLScriptElement|null} */ (document.currentScript);
-  var triggers = document.querySelectorAll('[data-demo]');
-  if (!triggers.length) return;
-  var siteRoot = new URL('../../', (script && script.src) || location.href).href;
-  var DEMO_V = '18';
-  /** @type {Promise<any>|null} */ var loading = null;
-  /** @param {string} tag @param {Record<string, string>} attrs */
-  var add = function (tag, attrs) {
-    return new Promise(function (resolve, reject) {
-      var el = document.createElement(tag);
-      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
-      el.onload = resolve; el.onerror = reject;
-      document.head.appendChild(el);
-    });
-  };
-  var load = function () {
-    if (window.PortfolioWalkthrough && window.PortfolioDemos) return Promise.resolve(window.PortfolioWalkthrough);
-    if (!loading) {
-      var base = siteRoot + 'assets/walkthroughs/';
-      loading = Promise.all([
-        add('link', { rel: 'stylesheet', href: base + 'walkthrough.css?v=' + DEMO_V }),
-        add('script', { src: base + 'demos.js?v=' + DEMO_V }),
-        add('script', { src: base + 'walkthrough.js?v=' + DEMO_V }),
-      ]).then(function () { return window.PortfolioWalkthrough; });
-      loading.catch(function () { loading = null; });   // allow a retry
-    }
-    return loading;
-  };
-  DF.each(triggers, function (btn) {
-    btn.addEventListener('click', function () {
-      if (btn.getAttribute('aria-busy') === 'true') return;
-      btn.setAttribute('aria-busy', 'true');
-      var holder = btn.closest('figure, .px__card, .cs-links li');
-      var note = holder && holder.querySelector('[data-demo-status]');
-      load().then(function (player) {
-        btn.removeAttribute('aria-busy');
-        if (note) note.textContent = '';
-        if (!player || !player.open(btn.getAttribute('data-demo'), btn, siteRoot)) throw new Error('missing demo');
-      }).catch(function () {
-        btn.removeAttribute('aria-busy');
-        if (note) note.textContent = 'The walkthrough couldn’t load. Please try again, or read the case study.';
-      });
-    });
-  });
-})();
-
-/* ===== explain.js ===== */
-/* ============================================================
-   Case-study explanations: selection behaviour only.
-   Every explanation is complete HTML without this file; this adds
-   - tabs: the Knowledge Portal capability map (mouse, touch, keyboard)
-   - pick: select an extracted item or requirement to mark its source
-   - sheet: the Business Sheet sample, recomputed from one data set
-   - trace: a single, optional pass along the migration flow
-   ============================================================ */
-(function () {
-  'use strict';
-
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
-
-  /* ---------- tabs ---------- */
-  each(document.querySelectorAll('[data-xp="tabs"]'), function (box) {
-    var list = box.querySelector('[data-xp-tabs]');
-    var tabs = list.querySelectorAll('button');
-    var panels = box.querySelectorAll('.map__panel');
-    var spokes = box.querySelectorAll('.map__spokes path');
-    list.setAttribute('role', 'tablist');
-    list.setAttribute('aria-label', 'Knowledge Portal capabilities');
-    var select = function (i, focus) {
-      each(tabs, function (t, k) {
-        t.setAttribute('aria-selected', String(k === i));
-        t.tabIndex = k === i ? 0 : -1;
-      });
-      each(panels, function (p, k) { p.hidden = k !== i; });
-      each(spokes, function (s, k) { s.classList.toggle('is-on', k === i); });
-      if (focus) tabs[i].focus();
-    };
-    each(tabs, function (t, i) {
-      t.setAttribute('role', 'tab');
-      panels[i].setAttribute('role', 'tabpanel');
-      panels[i].setAttribute('aria-labelledby', t.id);
-      panels[i].tabIndex = 0;
-      t.addEventListener('click', function () { select(i, false); });
-    });
-    list.addEventListener('keydown', function (e) {
-      var i = Array.prototype.indexOf.call(tabs, document.activeElement), n = tabs.length;
-      if (i < 0) return;
-      var to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      select((to + n) % n, true);
-    });
-    select(0, false);
-    box.classList.add('is-ready');
-  });
-
-  /* ---------- pick: an item and its source, marked together ---------- */
-  each(document.querySelectorAll('[data-xp="pick"]'), function (box) {
-    var btns = box.querySelectorAll('[data-pick]');
-    var current = null;
-    var set = function (key) {
-      current = key;
-      box.classList.toggle('has-pick', !!key);
-      each(btns, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick') === key)); });
-      /** @type {Element|null} */ var first = null;
-      each(box.querySelectorAll('[data-key]'), function (el) {
-        var on = el.getAttribute('data-key') === key;
-        el.classList.toggle('is-on', on);
-        if (on && !first && el.tagName !== 'TR') first = el;
-      });
-      /* when the source is off screen (stacked on small screens), bring it into view */
-      var hit = /** @type {Element|null} */ (first);   // assigned in the callback above
-      if (hit) {
-        var r = hit.getBoundingClientRect();
-        if (r.bottom < 70 || r.top > window.innerHeight - 40) hit.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
-      }
-    };
-    each(btns, function (b) {
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () {
-        var key = b.getAttribute('data-pick');
-        set(current === key ? null : key);
-      });
-    });
-  });
-
-  /* ---------- sheet: one sample data set drives the table, chart and answer ---------- */
-  each(document.querySelectorAll('[data-xp="sheet"]'), function (box) {
-    var FY = JSON.parse(box.getAttribute('data-fy'));
-    var SERIES = JSON.parse(box.getAttribute('data-series'));
-    var MAX = 132;
-    var state = { lob: 'LOB 2', from: 6 };
-    var q = function (k) { return box.querySelectorAll('[data-bsx="' + k + '"]'); };
-    var growth = function (a, b) {
-      var g = (b - a) / a * 100;
-      return g === Math.round(g) ? g + '%' : '≈ ' + Math.round(g) + '%';
-    };
-    var render = function () {
-      var v = SERIES[state.lob], from = state.from, last = v.length - 1;
-      /** @type {Array<number|string>} */ var idx = []; for (var i = from; i <= last; i++) idx.push(i);
-      var shown = idx.length > 7 ? idx.slice(0, 2).concat(['gap'], idx.slice(-3)) : idx;
-      q('rows')[0].innerHTML = shown.map(function (i) {
-        return i === 'gap' ? '<tr class="bsx__gap"><td>⋮</td><td>⋮</td></tr>' : '<tr><td>' + FY[i] + '</td><td>' + v[i] + '</td></tr>';
-      }).join('');
-      q('bars')[0].innerHTML = v.slice(from).map(function (x, i, a) {
-        return '<i style="--h:' + (x / MAX * 100).toFixed(1) + '%"' + (i === 0 || i === a.length - 1 ? ' data-v="' + x + '"' : '') + '></i>';
-      }).join('');
-      each(q('title'), function (el) { el.textContent = 'Org A · ' + state.lob; });
-      q('range')[0].textContent = FY[from] + ' → Current FY';
-      q('answer')[0].textContent = 'It’s how much revenue changed across the years you’ve selected, as a share of the first year. For Org A · ' +
-        state.lob + ': (' + v[last] + ' − ' + v[from] + ') ÷ ' + v[from] + ' = ' + growth(v[from], v[last]) + ' from ' + FY[from] + ' to the current FY.';
-      each(box.querySelectorAll('[data-lob]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lob') === state.lob)); });
-      each(box.querySelectorAll('[data-from]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-from') === state.from)); });
-    };
-    box.addEventListener('click', function (e) {
-      var b = e.target.closest('button');
-      if (!b) return;
-      if (b.hasAttribute('data-lob')) state.lob = b.getAttribute('data-lob');
-      else if (b.hasAttribute('data-from')) state.from = +b.getAttribute('data-from');
-      else return;
-      render();
-    });
-  });
-
-  /* ---------- trace: one pass along the flow, then the static diagram ---------- */
-  each(document.querySelectorAll('[data-xp="trace"]'), function (box) {
-    var btn = box.querySelector('[data-trace]');
-    var steps = box.querySelectorAll('.mflow > li');
-    if (!btn || !steps.length) return;
-    btn.addEventListener('click', function () {
-      if (reduce.matches || box.classList.contains('is-tracing')) return;
-      box.classList.add('is-tracing');
-      btn.setAttribute('aria-disabled', 'true');
-      steps[steps.length - 1].addEventListener('animationend', function done() {
-        steps[steps.length - 1].removeEventListener('animationend', done);
-        box.classList.remove('is-tracing');
-        btn.removeAttribute('aria-disabled');
-      });
-    });
   });
 })();
 
@@ -1096,39 +509,153 @@
   });
 })();
 
-/* ===== back-link.js ===== */
-/* ---------- a case study's back link returns to where the visitor was ----------
-   Arriving from the homepage, "Back" goes back in history, so the homepage opens at the
-   place it was left. Arriving from anywhere else (a shared link, a search result), it
-   goes to the projects section. */
+/* ===== panels.js ===== */
+/* ---------- panels: open a tile's short read over the home screen ----------
+   The address names the open panel (#about, #knowledge-portal), so links can be shared
+   and Back works. Opening from the page adds a history entry; closing returns to where
+   the visitor started. While a panel is open it behaves as a modal dialog: the page
+   behind is inert, Tab stays inside, Escape or a click outside closes it, and focus goes
+   back to the tile that opened it. Where the pointer can hover, the Work list shows a
+   drawing of whichever project is pointed at (src/styles/panels.css hides it elsewhere). */
 (function () {
   'use strict';
-  var link = /** @type {HTMLAnchorElement|null} */ (document.querySelector('[data-back]'));
-  if (!link) return;
-  var a = link;
-  /** @type {URL|null} */ var from;
-  try { from = document.referrer ? new URL(document.referrer) : null; } catch (e) { from = null; }
-  var home = new URL(a.href, location.href);
-  var cameFromHome = !!from && from.origin === location.origin && from.pathname === home.pathname && history.length > 1;
-  if (!cameFromHome) return;
-  a.addEventListener('click', function (e) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    history.back();
+  var DF = window.DF;
+  /** @type {Record<string, HTMLElement>} */
+  var panels = {};
+  DF.each(document.querySelectorAll('[data-panel]'), function (/** @type {HTMLElement} */ el) {
+    panels[el.id] = el;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
   });
-})();
+  if (!panels.work) return;
+  var behind = /** @type {HTMLElement[]} */ (Array.prototype.slice.call(document.querySelectorAll('body > :not([data-panel]):not(script)')));
+  /** @type {HTMLElement|null} */ var open = null;
+  var depth = 0;   // how many panels deep the current history entry is; going down means Back
 
-/* ===== legacy.js ===== */
-/* ---------- old shareable track links (#/trk-01 … #/trk-05) ----------
-   The inline head script redirects fresh loads; this covers a hash change on an
-   already-open homepage. */
-(function () {
-  'use strict';
-  if (!document.querySelector('.page-home')) return;
-  var slugs = ['knowledge-portal', 'business-sheet', 'contract-intelligence', 'resume-matching', 'data-migration'];
-  window.addEventListener('hashchange', function () {
-    var m = location.hash.match(/^#\/trk-0([1-5])$/);
-    if (m) location.replace('work/' + slugs[Number(m[1]) - 1] + '/');
-    else if (location.hash === '#terminal') location.replace('query-engineer/');
+  /** @returns {{df: number, from: string}} */
+  var state = function () { var s = history.state; return s && typeof s.df === 'number' ? s : { df: 0, from: '' }; };
+  var idOf = function () { var id = decodeURIComponent(location.hash.slice(1)); return panels[id] ? id : ''; };
+
+  /* old links to the homepage point at their new panels: #/trk-01 … #/trk-05 and #px-<slug>
+     → the project, #projects → Work, #expertise → Skills; sections that no longer exist
+     (#home, #architecture, #query, #terminal, #top) → the home screen */
+  var TRK = ['knowledge-portal', 'business-sheet', 'contract-intelligence', 'resume-matching', 'data-migration'];
+  /** @type {Record<string, string>} */
+  var OLD = { '#projects': '#work', '#expertise': '#skills', '#home': '', '#top': '', '#architecture': '', '#query': '', '#terminal': '' };
+  var upgrade = function () {
+    var h = location.hash, m = h.match(/^#\/trk-0([1-5])$/), p = h.match(/^#px-([a-z-]+)$/);
+    var to = m ? '#' + TRK[+m[1] - 1] : p ? '#' + p[1] : Object.prototype.hasOwnProperty.call(OLD, h) ? OLD[h] : null;
+    if (to !== null) history.replaceState(history.state, '', location.pathname + location.search + to);
+  };
+
+  /** @param {boolean} on */
+  var shield = function (on) {
+    DF.root.classList.toggle('has-panel', on);
+    document.dispatchEvent(new CustomEvent('df:panel', { detail: on }));
+    behind.forEach(function (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
+  };
+
+  /* focus is set just after the history step: on Back, the browser clears focus while it
+     moves to the new address, after this script has run */
+  var turn = 0;
+  /** @param {HTMLElement|null} el */
+  var focusSoon = function (el) {
+    var t = ++turn;
+    if (el) setTimeout(function () { if (t === turn) el.focus({ preventScroll: true }); }, 0);
+  };
+
+  /** going back to `to` from `from`: the link in `to` that led to `from`, to focus again */
+  var landing = function (/** @type {HTMLElement} */ to, /** @type {string} */ from) {
+    return /** @type {HTMLElement|null} */ (from ? to.querySelector('a[href="#' + from + '"]:not(.panel__back)') : null);
+  };
+
+  /* show what the address names: a panel, or the home screen */
+  var render = function () {
+    upgrade();
+    var id = idOf();
+    var next = id ? panels[id] : null;
+    var df = state().df, back = df < depth;
+    depth = df;
+    if (next === open) return;
+    var prev = open;
+    var was = prev ? prev.id : '';
+    if (prev) prev.classList.remove('is-open', 'is-swap');
+    open = next;
+    if (next) {
+      next.classList.toggle('is-swap', !!prev);
+      next.classList.add('is-open');
+      // focus goes to the card, not the panel itself: on Back, the browser would focus the
+      // element the address names (the panel), undoing a more useful focus
+      var box = /** @type {HTMLElement} */ (next.querySelector('.panel__box'));
+      box.scrollTop = 0;
+      if (!prev) shield(true);
+      if (id === 'work') peekFirst();
+      focusSoon((back && landing(next, was)) || box);
+    } else {
+      shield(false);
+      // back on the home screen: focus the tile that leads to where the visitor was
+      var tile = /** @type {HTMLElement|null} */ (document.querySelector('.tile[href="#' + was + '"]') || (was ? document.querySelector('.tile[href="#work"]') : null));
+      focusSoon(tile);
+    }
+  };
+
+  /** go to a panel ('' for home), as a new history entry, or back when that's where it was */
+  var go = function (/** @type {string} */ id) {
+    var s = state();
+    var here = idOf();
+    if (id === here) return;
+    if (!id) {                                   // close: return to the entry before the first panel
+      if (s.df > 0) history.go(-s.df);
+      else { history.replaceState(null, '', location.pathname + location.search); render(); }
+      return;
+    }
+    if (s.df > 0 && s.from === id) { history.back(); return; }
+    history.pushState({ df: s.df + 1, from: here }, '', '#' + id);
+    render();
+  };
+
+  /* links to panels, the close buttons, and a click on the dimmed backdrop */
+  document.addEventListener('click', function (e) {
+    var t = /** @type {Element} */ (e.target);
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (open && t === open) { go(''); return; }
+    var a = t.closest && t.closest('a[href^="#"]');
+    if (!a) return;
+    var id = (a.getAttribute('href') || '').slice(1);
+    if (a.hasAttribute('data-close')) { e.preventDefault(); go(''); return; }
+    if (panels[id]) { e.preventDefault(); go(id); }
   });
+
+  document.addEventListener('keydown', function (e) {
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); go(''); return; }
+    if (e.key !== 'Tab') return;
+    // keep Tab inside the open panel
+    var list = Array.prototype.filter.call(open.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'), function (/** @type {HTMLElement} */ el) { return el.offsetParent !== null; });
+    if (!list.length) return;
+    var first = list[0], last = list[list.length - 1], at = document.activeElement;
+    if (e.shiftKey && (at === first || (at && at.classList.contains('panel__box')))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  });
+
+  window.addEventListener('popstate', render);
+  window.addEventListener('hashchange', render);
+
+  /* ---------- Work: the peek ---------- */
+  var cards = /** @type {HTMLElement[]} */ (Array.prototype.slice.call(document.querySelectorAll('[data-peek-for]')));
+  var items = /** @type {HTMLElement[]} */ (Array.prototype.slice.call(document.querySelectorAll('[data-peek]')));
+  /** @param {string} slug */
+  var peek = function (slug) {
+    cards.forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-peek-for') === slug); });
+    items.forEach(function (i) { i.classList.toggle('is-on', i.getAttribute('data-peek') === slug); });
+  };
+  var peekFirst = function () { if (items[0]) peek(/** @type {string} */ (items[0].getAttribute('data-peek'))); };
+  var canHover = window.matchMedia('(hover: hover)');
+  items.forEach(function (i) {
+    var slug = /** @type {string} */ (i.getAttribute('data-peek'));
+    i.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' || canHover.matches) peek(slug); });
+    i.addEventListener('focus', function () { peek(slug); });
+  });
+  depth = state().df;
+  render();
 })();

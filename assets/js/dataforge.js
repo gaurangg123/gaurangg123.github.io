@@ -110,7 +110,10 @@
 
    Budget: it animates only while it is on screen, uncovered by a panel, and the tab is visible;
    low-power devices and small screens get fewer nodes and 30 fps; reduced motion
-   leaves one still frame. Seeded, so every load looks the same. */
+   leaves one still frame. Seeded, so every load looks the same.
+
+   Sharpness: it always draws at the screen's own pixel density (up to 3×, as on phones),
+   within a budget of pixels; saving power never costs resolution, only nodes and frames. */
 (function () {
   'use strict';
   var DF = window.DF;
@@ -124,6 +127,8 @@
 
   var nav = /** @type {any} */ (navigator);
   var low = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 || !!(nav.connection && nav.connection.saveData);
+  var BUDGET = 4.2e6;   // the most device pixels the canvas may have (about 2050 × 2050)
+  var SPRITE = 128;     // glow images, large enough to stay smooth when drawn big
 
   /** @param {number} s */
   var seeded = function (s) {
@@ -163,11 +168,11 @@
     T.dust = rgb(cs.getPropertyValue('--lattice-dust'), [203, 213, 225]).join(',');
     T.light = cs.getPropertyValue('--lattice-blend').trim() === 'source-over';
     sprites = [T.a, T.b, T.c].map(function (c) {
-      var sp = document.createElement('canvas'); sp.width = sp.height = 64;
+      var sp = document.createElement('canvas'), h = SPRITE / 2; sp.width = sp.height = SPRITE;
       var g = /** @type {CanvasRenderingContext2D} */ (sp.getContext('2d'));
-      var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      var grad = g.createRadialGradient(h, h, 0, h, h, h);
       grad.addColorStop(0, 'rgba(' + c + ',1)'); grad.addColorStop(0.25, 'rgba(' + c + ',0.55)'); grad.addColorStop(1, 'rgba(' + c + ',0)');
-      g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+      g.fillStyle = grad; g.fillRect(0, 0, SPRITE, SPRITE);
       return sp;
     });
   };
@@ -245,10 +250,14 @@
     out[0] = CX + x1 * d * S; out[1] = CY + y2 * d * S; out[2] = z2; out[3] = d;
   };
 
+  var resized = false;   // whether the last layout() changed the canvas
   var layout = function () {
     var w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return false;
-    DPR = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 2);
+    var d = Math.max(1, Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(BUDGET / (w * h))));
+    resized = w !== W || h !== H || d !== DPR;
+    if (!resized) return true;   // same size and density: keep the canvas as it is
+    DPR = d;
     W = w; H = h; small = window.innerWidth < 900;
     cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
     // the sphere sits in the middle of its own box, with room around it for the drifting dust
@@ -342,8 +351,8 @@
       project(pt.x, pt.y, pt.z, tmp);
       var da = 0.12 + (1 - (tmp[2] + 2) / 4) * 0.35;
       g.fillStyle = 'rgba(' + T.dust + ',' + Math.max(0.05, da * (T.light ? 0.7 : 1)).toFixed(3) + ')';
-      var ds = tmp[3] * 1.6;
-      g.fillRect(tmp[0], tmp[1], ds, ds);
+      // round dots (squares this small look jagged on sharp screens)
+      g.beginPath(); g.arc(tmp[0], tmp[1], tmp[3] * 0.85, 0, Math.PI * 2); g.fill();
     }
 
     // nodes, far to near
@@ -382,13 +391,15 @@
   };
 
   /* ---------- the loop ---------- */
-  var running = false, raf = 0, last = 0, visible = true, ready = false;
+  var running = false, raf = 0, last = 0, visible = true, ready = false, ratio = window.devicePixelRatio || 1;
   /** @param {number} now */
   var step = function (now) {
     raf = requestAnimationFrame(step);
     var dt = Math.min(0.05, (now - last) / 1000 || 0);
     if (low && now - last < 32) return;
     last = now;
+    // a sharper or softer screen (the window moved to another monitor): match its density
+    if ((window.devicePixelRatio || 1) !== ratio) { ratio = window.devicePixelRatio || 1; layout(); }
     yaw += dt * 0.085;
     oYaw += (tYaw - oYaw) * 0.04; oPitch += (tPitch - oPitch) * 0.04;
     for (var k = 0; k < pulses.length; k++) {
@@ -447,7 +458,8 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else sync(); });
   DF.onMotion(sync);
   document.addEventListener('df:panel', function (e) { covered = !!(/** @type {CustomEvent} */ (e).detail); if (covered) stop(); else sync(); });
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (layout()) draw(0); }).observe(host);
+  // (the observer also reports once on start, when nothing has changed: no second drawing)
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (layout() && resized) draw(0); }).observe(host);
   else window.addEventListener('resize', function () { if (layout()) draw(0); });
   if (window.matchMedia('(pointer: fine)').matches) {
     window.addEventListener('pointermove', function (e) {

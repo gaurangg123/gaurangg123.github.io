@@ -77,6 +77,7 @@ qa/             playwright/ · unit/ · reports/ · screenshots/{desktop,tablet,
 - **Focus:** a panel is a modal dialog. The page behind is `inert`, Tab stays inside, and focus returns to the tile that opened it (or, going back to Work, to the project just read).
 - **Hover preview:** on devices whose pointer can hover, the Work list shows the drawing and one line of whichever project is pointed at or focused. Phones and tablets without a mouse go straight to the project panel.
 - **The sphere** pauses while a panel covers it, off screen, in background tabs, and under reduced motion (one still frame).
+- **Sharpness:** the sphere always draws at the screen's own pixel density, up to 3× (phones), within a budget of about 4.2 million pixels, and follows a change of screen (a window moved to a sharper monitor). Low-power devices get fewer nodes and 30 fps, never a lower resolution.
 - **Old addresses keep working:**
   - The old `/portfoliowebiste/` address forwards to the root, keeping its fragment (`/portfoliowebiste/#contact` opens Contact). Anything deeper under it reaches the 404 page, which forwards it to the same address at the root.
   - `work/<slug>/` (the old case studies) forwards to `#<slug>`, `work/` to `#work`, and `query-engineer/` to the homepage. These are small redirect pages with `noindex`.

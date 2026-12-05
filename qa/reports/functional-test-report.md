@@ -17,7 +17,7 @@ The checks below ran on the production build. It was served at the root (the sit
 | `npm run typecheck` (TypeScript, strict `checkJs`) | **Pass** |
 | `npm run validate:html` (html-validate) | **Pass**: the homepage, the 404 page and the eight redirect pages |
 | `npm run test:unit` | **Pass**: 18 / 18 (content guardrails and theme contrast) |
-| `npm run test:e2e` | **Pass**: 131 passed, 0 failed, 3 skipped by design |
+| `npm run test:e2e` | **Pass**: 133 passed, 0 failed, 3 skipped by design |
 
 The three skipped tests run only on the desktop project: two keyboard tests (Tab stays inside a panel; the skip link comes first), and the second half of the close test, a click outside the card, which isn't possible on a phone, where the panel fills the screen. The first half of that test (the close button) runs on the phone before the skip.
 
@@ -27,6 +27,7 @@ The three skipped tests run only on the desktop project: two keyboard tests (Tab
 | --- | --- |
 | The home screen fits one screen at all 13 sizes: name, line, sphere and all six tiles whole, no scrolling | **Pass** |
 | The tiles are in the owner's order: About, Experience, Work, Skills, Education, Contact | **Pass** |
+| The sphere draws at the screen's full pixel density (checked at 1×, 2.6× and 3×, including a device reporting 4 cores, which used to get 1.25×) | **Pass** |
 | The top bar links LinkedIn, email (mailto) and the résumé, each with a name even where only its icon shows on phones | **Pass** |
 | Opened from a tile, the panel's card starts exactly on the tile's box and grows to full size; closing shrinks it back before it disappears | **Pass** |
 | Each tile opens its panel as a modal dialog named by its heading; the address shows it | **Pass** |

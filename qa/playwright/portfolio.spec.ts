@@ -35,6 +35,22 @@ test.describe('home screen', () => {
     expect(problems).toEqual([]);
   });
 
+  test('the sphere is drawn at the screen\'s full sharpness (up to 3×), whatever the device', async ({ page, browser }) => {
+    const density = (p: Page) => p.locator('[data-lattice]').evaluate((c) => ({ d: (c as HTMLCanvasElement).width / c.getBoundingClientRect().width, dpr: devicePixelRatio }));
+    await page.goto('./');
+    await expect(page.locator('[data-lattice]')).toHaveClass(/is-ready/);
+    const here = await density(page);
+    expect(here.d).toBeCloseTo(Math.min(here.dpr, 3), 1);
+    // an iPhone-class screen (3×) on a device that reports few cores, which used to get 1.25×
+    const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    const phone = await ctx.newPage();
+    await phone.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 }));
+    await phone.goto('./');
+    await expect(phone.locator('[data-lattice]')).toHaveClass(/is-ready/);
+    expect((await density(phone)).d).toBeCloseTo(3, 1);
+    await ctx.close();
+  });
+
   test('the top bar: brand, LinkedIn, email, the résumé as given, and the theme switch', async ({ page }) => {
     await page.goto('./');
     const links = page.locator('.top__link');

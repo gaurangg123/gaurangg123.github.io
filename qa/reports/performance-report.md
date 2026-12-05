@@ -29,6 +29,13 @@ The 404 page can't be measured: Lighthouse refuses pages that answer with status
 
 ## Animation cost
 
-- **The sphere** draws only while it is on screen, not covered by a panel, and the tab is visible. Low-power devices and small screens get fewer nodes. Under reduced motion it is one still frame.
+- **The sphere** draws only while it is on screen, not covered by a panel, and the tab is visible. Low-power devices and small screens get fewer nodes and 30 fps. Under reduced motion it is one still frame.
+- **Sharpness.** The sphere draws at the screen's own pixel density, up to 3×, within about 4.2 million pixels.
+  - **Before:** any device reporting 4 CPU cores or 4 GB of memory or fewer (many phones and laptops) got 1.25×, which looked pixelated on sharp screens.
+  - **Measured after the change:**
+    - 60 frames per second with no dropped frames, at 3× (phone) and 2× (laptop), in headless Chromium;
+    - on a CPU slowed 4×, at most one start-up task of 55–74 ms and animation frames under 10 ms;
+    - Lighthouse mobile scored 100 in three runs. One earlier run scored 88: a single long start-up task that didn't repeat.
+  - **Start-up:** the canvas is no longer reallocated and redrawn when its size hasn't changed.
 - **The project drawings** move only while shown (in the Work preview or a project panel) and when motion is allowed.
 - **Panels** animate opacity and a short rise (`transform`) only; no layout properties are animated, and there is no `transition: all`.

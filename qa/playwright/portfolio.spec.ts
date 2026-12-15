@@ -111,6 +111,41 @@ test.describe('panels', () => {
     await expect(tile).toBeFocused();
   });
 
+  test('after growing out of its tile, the card stays put: it never blinks out and back in', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('.tile[href="#about"]').click();
+    // every frame for most of a second: the card stays fully opaque, and no CSS fade-in restarts
+    const frames = await page.evaluate(() => new Promise<Array<[number, string]>>((res) => {
+      const box = document.querySelector('#about .panel__box') as HTMLElement;
+      const out: Array<[number, string]> = []; const t0 = performance.now();
+      const f = () => {
+        out.push([+getComputedStyle(box).opacity, box.getAnimations().map((a) => (a as CSSAnimation).animationName || 'js').join('+')]);
+        if (performance.now() - t0 < 900) requestAnimationFrame(f); else res(out);
+      };
+      requestAnimationFrame(f);
+    }));
+    expect(frames.length).toBeGreaterThan(20);
+    expect(Math.min(...frames.map(([o]) => o))).toBeGreaterThanOrEqual(0.99);
+    expect(frames.filter(([, a]) => a.includes('panel-rise'))).toEqual([]);
+  });
+
+  test('Work: group labels look nothing like the projects under them', async ({ page }) => {
+    await page.goto('./#work');
+    const label = page.locator('#work .panel__h').first();
+    await expect(label).toContainText('At Tata Technologies');
+    await expect(label).toContainText('5 projects');
+    await expect(page.locator('#work .panel__h').nth(1)).toContainText('Experiments');
+    const look = (sel: string) => page.locator(sel).first().evaluate((el) => { const s = getComputedStyle(el); return { size: parseFloat(s.fontSize), upper: s.textTransform === 'uppercase', color: s.color }; });
+    const l = await look('#work .panel__h'), n = await look('#work .work__name');
+    expect(l.upper).toBe(true);
+    expect(n.upper).toBe(false);
+    expect(l.size).toBeLessThan(n.size * 0.8);
+    expect(l.color).not.toBe(n.color);
+    // each group is its own outlined box
+    await expect(page.locator('#work .work__list')).toHaveCount(2);
+    expect(await page.locator('#work .work__list').first().evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid');
+  });
+
   test('the close button, and a click outside the card, close the panel', async ({ page }) => {
     await page.goto('./');
     await page.locator('.tile[href="#skills"]').click();

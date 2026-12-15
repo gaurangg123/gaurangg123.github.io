@@ -78,9 +78,10 @@
   var grow = function (/** @type {HTMLElement} */ panel, /** @type {HTMLElement} */ tile) {
     var box = /** @type {HTMLElement} */ (panel.querySelector('.panel__box'));
     panel.classList.add('is-morph');
-    var a = box.animate(fromTile(box, tile), { duration: 460, easing: EASE });
+    // is-morph stays until the panel closes: removing it when this ends would restart the
+    // card's CSS fade-in, and the card would blink out (showing the page behind) and back in
+    box.animate(fromTile(box, tile), { duration: 460, easing: EASE });
     parts(box).forEach(function (el) { el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 460, easing: 'ease-out' }); });
-    a.onfinish = a.oncancel = function () { panel.classList.remove('is-morph'); };
   };
   var shrink = function (/** @type {HTMLElement} */ panel, /** @type {HTMLElement} */ tile) {
     var box = /** @type {HTMLElement} */ (panel.querySelector('.panel__box'));
@@ -114,7 +115,7 @@
     var motion = DF.motionOn();
     open = next;
     if (next) {
-      if (prev) prev.classList.remove('is-open', 'is-swap');
+      if (prev) prev.classList.remove('is-open', 'is-swap', 'is-morph');
       next.classList.toggle('is-swap', !!prev);
       next.classList.add('is-open');
       if (tile && !prev && motion) grow(next, tile);
@@ -130,7 +131,7 @@
       // back on the home screen: focus the tile that leads to where the visitor was
       var home = /** @type {HTMLElement|null} */ (document.querySelector('.tile[href="#' + was + '"]') || (was ? document.querySelector('.tile[href="#work"]') : null));
       if (prev && home && motion) shrink(prev, home);
-      else if (prev) prev.classList.remove('is-open', 'is-swap');
+      else if (prev) prev.classList.remove('is-open', 'is-swap', 'is-morph');
       focusSoon(home);
     }
   };

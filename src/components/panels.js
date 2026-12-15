@@ -47,11 +47,11 @@ const work = () => panel({
   body: `      <p class="panel__sub">Five projects from my job at ${site.company}, and two experiments of my own. Pick one for the short story.</p>
       <div class="work">
         <div class="work__lists">
-          <h3 class="panel__h">At ${site.company}</h3>
+          <h3 class="panel__h"><span>At ${site.company}</span> <small>${COMPANY.length} projects</small></h3>
           <ul class="work__list">
 ${COMPANY.map((p) => '            ' + item(p)).join('\n')}
           </ul>
-          <h3 class="panel__h">Experiments</h3>
+          <h3 class="panel__h"><span>Experiments</span> <small>${LABS.length} of my own</small></h3>
           <ul class="work__list">
 ${LABS.map((p) => '            ' + item(p)).join('\n')}
           </ul>

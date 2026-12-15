@@ -52,6 +52,13 @@ The owner's brief: the long scrolling page felt heavy, cluttered and "AI generat
 
 Found and fixed during this round: "Dec 2023 – Jan 2024" ran into the timeline dot (wider date column); the closing animation was cut short because Back fires two events (only the first now acts).
 
+## Owner review: a blink when panels open, and the Work list
+
+| Reported | Found | Fixed |
+| --- | --- | --- |
+| "A glitch: the 3D comes up for a millisecond and goes back" | Recorded frame by frame on a phone: just after a panel grew out of its tile (about half a second in), its card blinked fully transparent, showing the home screen and the sphere, then faded back in. The card's original CSS fade-in restarted when the grow animation's class was removed. | The class now stays until the panel closes, so the fade-in can't restart. A test samples every frame for most of a second and checks the card never drops below full opacity. |
+| "In Work, At Tata Technologies, the project names and Experiments are all bold: confusing" | The group headings used the same type as the project names. | Section labels across the panels are now small grey capitals with a hairline and a count ("At Tata Technologies — 5 projects", "Experiments — 2 of my own"); each group's projects sit in one outlined box, separated by hairlines. "How I work", "What's next" and "Certifications" use the same label style. |
+
 ## Automated layout checks (final run)
 
 **96 / 96 screens clean**: the home screen and nine panels at 8 sizes in dark, plus the home screen and Work in light (1920×1080, 1440×900, 1366×768, 1024×768, 768×1024, 430×932, 402×874, 375×667). No sideways overflow, nothing past the right edge, no clipped text, no broken images, no targets under 24px, no console errors, and the home screen never scrolls. Details are in `qa/screenshots/layout-checks.json`.

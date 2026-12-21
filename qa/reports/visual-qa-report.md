@@ -59,6 +59,19 @@ Found and fixed during this round: "Dec 2023 – Jan 2024" ran into the timeline
 | "A glitch: the 3D comes up for a millisecond and goes back" | Recorded frame by frame on a phone: just after a panel grew out of its tile (about half a second in), its card blinked fully transparent, showing the home screen and the sphere, then faded back in. The card's original CSS fade-in restarted when the grow animation's class was removed. | The class now stays until the panel closes, so the fade-in can't restart. A test samples every frame for most of a second and checks the card never drops below full opacity. |
 | "In Work, At Tata Technologies, the project names and Experiments are all bold: confusing" | The group headings used the same type as the project names. | Section labels across the panels are now small grey capitals with a hairline and a count ("At Tata Technologies — 5 projects", "Experiments — 2 of my own"); each group's projects sit in one outlined box, separated by hairlines. "How I work", "What's next" and "Certifications" use the same label style. |
 
+## Small changes, larger effect
+
+The owner likes the site and asked for minute changes, in the same theme, that make more impact.
+
+| Weak spot | Change |
+| --- | --- |
+| The sphere was decoration, unrelated to the tiles | It answers them: pointing at a tile turns the sphere to that tile's place and lights as many nodes as it holds, in the text colour, joined like a constellation |
+| Tile lines repeated their titles ("Experience: Where I've worked") | They say what is inside: "3 roles since 2023", "5 at work, 2 of my own", "4 areas, data to AI", "B.Tech, 2 certifications" |
+| Every panel was a dead end | Each section ends with a link to the next |
+| Nothing stood out in the top bar | The résumé is the one filled button on the page |
+| The project drawings were navy, the only place outside the black-and-white theme | Neutral greys; each drawing keeps its accent colour |
+| "LEADERBOARD" touched the edge of its label; "Pune, India" left a stray dot at the end of a line on phones | A wider label; the place has its own line on phones |
+
 ## Automated layout checks (final run)
 
 **96 / 96 screens clean**: the home screen and nine panels at 8 sizes in dark, plus the home screen and Work in light (1920×1080, 1440×900, 1366×768, 1024×768, 768×1024, 430×932, 402×874, 375×667). No sideways overflow, nothing past the right edge, no clipped text, no broken images, no targets under 24px, no console errors, and the home screen never scrolls. Details are in `qa/screenshots/layout-checks.json`.

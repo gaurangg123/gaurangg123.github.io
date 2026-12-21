@@ -38,6 +38,7 @@
   --lattice-b: 139, 92, 246;
   --lattice-c: 52, 211, 153;
   --lattice-dust: 163, 163, 163;
+  --lattice-on: 237, 237, 237;   /* the nodes a tile lights up: the text colour */
   --lattice-blend: lighter;
 
   --font-head: 'Metropolis', 'Inter', system-ui, sans-serif;
@@ -75,6 +76,7 @@
   --lattice-b: 109, 40, 217;
   --lattice-c: 4, 120, 87;
   --lattice-dust: 115, 115, 115;
+  --lattice-on: 17, 17, 17;
   --lattice-blend: source-over;
   --tone-soft: rgba(3, 105, 161, 0.08);
 }

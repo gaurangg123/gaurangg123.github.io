@@ -122,6 +122,10 @@ html.has-panel { overflow: hidden; }
 .proj__step--next { grid-column: 2; justify-content: flex-end; text-align: right; }
 .proj__step .ico { flex: none; color: var(--muted); }
 @media (hover: hover) { .proj__step:hover { border-color: var(--text); } }
+/* at the end of a section: the way to the next one */
+.onward { justify-content: space-between; margin-top: 32px; padding-inline: 18px; }
+.onward .ico { transition: transform var(--t-mid) var(--ease-out), color var(--t-fast) ease; }
+@media (hover: hover) { .onward:hover .ico { color: var(--text); transform: translateX(3px); } }
 
 /* ---------- About ---------- */
 .about { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: start; }

@@ -51,6 +51,38 @@ test.describe('home screen', () => {
     await ctx.close();
   });
 
+  test('the sphere answers the tiles: as many nodes light up as the tile holds', async ({ page }) => {
+    await page.goto('./');
+    const sphere = page.locator('[data-lattice]');
+    await expect(sphere).toHaveClass(/is-ready/);
+    // how much of the canvas is drawn in the solid text colour (only the lit nodes and links are)
+    const lit = () => sphere.evaluate((c) => {
+      const cv = c as HTMLCanvasElement, d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 240 && Math.min(d[i], d[i + 1], d[i + 2]) > 230 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 6) n++;
+      return n / (cv.width / cv.clientWidth) ** 2;
+    });
+    await expect(sphere).not.toHaveAttribute('data-lit', /./);
+    if (await canHover(page)) {
+      for (const [id, n] of [['about', '1'], ['experience', '3'], ['work', '7'], ['skills', '4'], ['education', '3'], ['contact', '3']]) {
+        await page.locator(`.tile[href="#${id}"]`).hover();
+        await expect(sphere).toHaveAttribute('data-lit', n);
+      }
+      await page.locator('.tile[href="#work"]').hover();
+      await expect.poll(lit).toBeGreaterThan(60);
+      await page.mouse.move(5, 5);
+    } else {
+      // on a phone: for a moment after the panel closes
+      await page.locator('.tile[href="#work"]').click();
+      await page.locator('#work [data-close]').click();
+      await expect(sphere).toHaveAttribute('data-lit', '7');
+      await expect.poll(lit).toBeGreaterThan(60);
+    }
+    // and then the sphere goes back to normal
+    await expect(sphere).not.toHaveAttribute('data-lit', /./);
+    await expect.poll(lit).toBeLessThan(20);
+  });
+
   test('the top bar: brand, LinkedIn, email, the résumé as given, and the theme switch', async ({ page }) => {
     await page.goto('./');
     const links = page.locator('.top__link');
@@ -62,7 +94,7 @@ test.describe('home screen', () => {
     await expect(resume).toHaveAttribute('target', '_blank');
     await expect(resume).toHaveAttribute('rel', 'noopener noreferrer');
     // each has a name, even where only its icon shows
-    for (const name of [/LinkedIn/, /Email|gaurangashava@gmail\.com/, /Résumé/]) await expect(page.getByRole('link', { name })).toBeVisible();
+    for (const name of [/LinkedIn/, /Email|gaurangashava@gmail\.com/, /Résumé/]) await expect(page.locator('header.top').getByRole('link', { name })).toBeVisible();
     for (const l of await links.all()) expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(40);
     await expect(page.locator('.top__brand')).toHaveAttribute('href', './');
     const btn = page.locator('[data-theme-toggle]');
@@ -109,6 +141,22 @@ test.describe('panels', () => {
     await expect(page.locator('#experience')).toHaveClass(/is-open/);
     await expect(openPanel(page)).toHaveCount(0);
     await expect(tile).toBeFocused();
+  });
+
+  test('each section leads to the next, from About to Contact; closing still goes home in one step', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('.tile[href="#about"]').click();
+    for (let i = 0; i < TILES.length; i++) {
+      const panel = page.locator('#' + TILES[i]);
+      await expect(panel).toHaveClass(/is-open/);
+      const next = panel.locator('.onward');
+      if (i === TILES.length - 1) await expect(next).toHaveCount(0);
+      else { await expect(next).toHaveAttribute('href', '#' + TILES[i + 1]); await next.click(); }
+    }
+    await page.locator('#contact [data-close]').click();
+    await expect(openPanel(page)).toHaveCount(0);
+    expect(await hash(page)).toBe('');
+    await expect(page.locator('.tile[href="#contact"]')).toBeFocused();
   });
 
   test('after growing out of its tile, the card stays put: it never blinks out and back in', async ({ page }) => {

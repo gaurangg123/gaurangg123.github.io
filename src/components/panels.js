@@ -20,6 +20,15 @@ const TONE = { 'knowledge-portal': 'cyan', 'business-sheet': 'amber', 'contract-
 const COMPANY = PROJECTS.filter((p) => p.type === 'Company project');
 const LABS = PROJECTS.filter((p) => p.type !== 'Company project');
 
+// the sections, in the order of the tiles; each ends with a link to the next
+const SECTIONS = [['about', 'About'], ['experience', 'Experience'], ['work', 'Work'], ['skills', 'Skills'], ['education', 'Education'], ['contact', 'Contact']];
+const onward = (id) => {
+  const i = SECTIONS.findIndex(([s]) => s === id);
+  const next = i >= 0 && SECTIONS[i + 1];
+  return next ? `
+      <a class="proj__step onward" href="#${next[0]}"><span><small>Next</small>${next[1]}</span>${icon('arrowRight')}</a>` : '';
+};
+
 // a panel: an overlay with a short header (back link, title, close) and its content
 const panel = ({ id, title, back = null, wide = false, body }) => `<section class="panel${wide ? ' panel--wide' : ''}" id="${id}" data-panel aria-labelledby="${id}-t">
   <div class="panel__box" tabindex="-1">
@@ -29,7 +38,7 @@ const panel = ({ id, title, back = null, wide = false, body }) => `<section clas
     </header>
     <div class="panel__body">
       <h2 class="panel__title" id="${id}-t">${title}</h2>
-${body}
+${body}${onward(id)}
     </div>
   </div>
 </section>`;

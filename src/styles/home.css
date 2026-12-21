@@ -18,6 +18,9 @@
 }
 .top__link .ico { width: 16px; height: 16px; }
 @media (hover: hover) { .top__link:hover { border-color: var(--text); } }
+/* the one filled button on the page: the résumé, what most visitors come for */
+.top__link--main { border-color: var(--text); background: var(--text); color: var(--bg); transition: background-color var(--t-fast) ease, color var(--t-fast) ease; }
+@media (hover: hover) { .top__link--main:hover { background: transparent; color: var(--text); } }
 /* the email shows in full where there is room */
 .top__long { display: none; }
 @media (min-width: 1024px) { .top__short { display: none; } .top__long { display: inline; } }
@@ -38,8 +41,11 @@
 }
 .intro { display: grid; gap: 10px; }
 .intro__name { font-size: clamp(2.25rem, 9vw, 4.25rem); letter-spacing: -0.035em; line-height: 1.02; }
-.intro__line { max-width: 34ch; font-size: clamp(1.0625rem, 2.6vw, 1.3125rem); line-height: 1.45; }
+.intro__line { max-width: 34ch; text-wrap: balance; font-size: clamp(1.0625rem, 2.6vw, 1.3125rem); line-height: 1.45; }
 .intro__now { color: var(--muted); font-size: 0.9375rem; }
+/* phones: the place on its own line; wider: after a dot */
+.intro__place { display: block; }
+@media (min-width: 640px) { .intro__place { display: inline; } .intro__place::before { content: "· "; } }
 
 /* the sphere: fills its box; the edges fade so nothing looks cut off */
 .home__art {
@@ -59,7 +65,8 @@ html:not(.js) .home__art { background: url("../hero/lattice-square.webp") 50% 50
   transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
 }
 .tile__title { font: 600 1.0625rem / 1.2 var(--font-head); letter-spacing: -0.01em; }
-.tile__line { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+/* (the line runs under the arrow, which sits beside the title) */
+.tile__line { margin-right: -28px; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
 .tile__go { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; color: var(--muted); transition: transform var(--t-mid) var(--ease-out), color var(--t-fast) ease; }
 @media (hover: hover) {
   .tile:hover { border-color: var(--text); background: var(--raise); }

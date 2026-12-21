@@ -71,6 +71,8 @@ qa/             playwright/ · unit/ · reports/ · screenshots/{desktop,tablet,
 ## How the panels work
 
 - **Order:** About, Experience, Work, Skills, Education, Contact (`TILES` in `src/components/home.js`).
+- **The sphere is the map:** each tile owns a place on the sphere. Pointing at a tile turns the sphere there and lights as many nodes as the tile holds (`data-nodes`: seven for the seven projects), joined like a constellation, while the rest dims. Keyboard focus, and closing a panel, show it for about three seconds, so it works on phones too. Tile lines and node counts are both computed from `src/data/` in `src/components/home.js`.
+- **Onward:** each section ends with a link to the next, from About to Contact.
 - **Animation:** opened from a tile, the card grows out of the tile's box; its content fades in once the card has mostly grown. Closing reverses it into the tile. Opened any other way (a shared link, Back, Forward), it fades in. Under reduced motion there is no animation.
 - **Addresses:** each panel has an address on the homepage: `#work`, `#about`, `#experience`, `#skills`, `#education`, `#contact`, and `#<slug>` for each project (`#knowledge-portal`, `#resume-matching` …). They can be shared.
 - **History:** opening a panel from the page adds a history entry, so Back closes it. Closing (the × button, Escape, or a click outside the card) returns to where the visitor started, in one step. "All work" in a project goes back to the Work list.

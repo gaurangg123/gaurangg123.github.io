@@ -24,11 +24,11 @@ const S = {};
 S['knowledge-portal'] = () => {
   const left = [['SEARCH', 44, 0.2], ['REQUESTS', 112, 1.1], ['APPROVALS', 180, 0.6]];
   const right = [['CHATBOT', 44, 0.9], ['LEADERBOARD', 112, 0.1], ['SHARING', 180, 1.4]];
-  const pill = (x, [label, y, d]) => `<g><rect class="b" x="${x}" y="${y - 13}" width="104" height="26" rx="13"/><circle class="accf sk-blink" cx="${x + 14}" cy="${y}" r="3" style="--d:${d}s"/>${t(x + 25, y + 3.5, label, 't-ink t-p')}</g>`;
+  const pill = (x, [label, y, d]) => `<g><rect class="b" x="${x}" y="${y - 13}" width="112" height="26" rx="13"/><circle class="accf sk-blink" cx="${x + 14}" cy="${y}" r="3" style="--d:${d}s"/>${t(x + 25, y + 3.5, label, 't-ink t-p')}</g>`;
   return `
   ${left.map(([, y], i) => flow(`M200 112 C166 112 162 ${y} 128 ${y}`, i * 0.3)).join('')}
   ${right.map(([, y], i) => flow(`M200 112 C234 112 238 ${y} 272 ${y}`, 0.15 + i * 0.3)).join('')}
-  ${left.map((p) => pill(24, p)).join('')}
+  ${left.map((p) => pill(16, p)).join('')}
   ${right.map((p) => pill(272, p)).join('')}
   <circle class="acc dash sk-spin" cx="200" cy="112" r="47"/>
   <circle class="acc sk-pulse" cx="200" cy="112" r="33"/>

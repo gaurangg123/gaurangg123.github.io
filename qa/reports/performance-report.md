@@ -10,7 +10,7 @@
 
 | Page | Form factor | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage | Mobile | **100** | **100** | **100** | **100** | 1.1 s | 1.7 s | 0 ms | 0 |
+| Homepage | Mobile | **100** | **100** | **100** | **100** | 1.1 s | 1.7 s | 25 ms | 0 |
 | Homepage | Desktop | **100** | **100** | **100** | **100** | 0.3 s | 0.4 s | 0 ms | 0 |
 
 The 404 page can't be measured: Lighthouse refuses pages that answer with status 404 (`ERRORED_DOCUMENT_REQUEST`). It is covered by the accessibility sweep instead.
@@ -19,7 +19,7 @@ The 404 page can't be measured: Lighthouse refuses pages that answer with status
 
 | | Before (scrolling homepage) | Now (one screen) |
 | --- | --- | --- |
-| Total | 299 KB | **135 KB** |
+| Total | 299 KB | **138 KB** |
 | HTML | 24 KB | 13 KB (every panel included) |
 | CSS | 29 KB | 7 KB |
 | JavaScript | 17 KB | 11 KB |
@@ -30,6 +30,7 @@ The 404 page can't be measured: Lighthouse refuses pages that answer with status
 ## Animation cost
 
 - **The sphere** draws only while it is on screen, not covered by a panel, and the tab is visible. Low-power devices and small screens get fewer nodes and 30 fps. Under reduced motion it is one still frame.
+- **Answering the tiles** costs nothing measurable: beside the previous version, at 3× density, both ran at 60 fps, and at about 40–57 fps on a CPU slowed 4×. (A first version that dimmed the sphere by repainting the whole canvas fell to 27 fps there; it now dims each element as it is drawn.)
 - **Sharpness.** The sphere draws at the screen's own pixel density, up to 3×, within about 4.2 million pixels.
   - **Before:** any device reporting 4 CPU cores or 4 GB of memory or fewer (many phones and laptops) got 1.25×, which looked pixelated on sharp screens.
   - **Measured after the change:**

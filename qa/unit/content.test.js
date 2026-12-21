@@ -39,7 +39,7 @@ test('the homepage has one panel per tile and per project', () => {
   assert.deepEqual(PANEL_IDS, ['about', 'experience', 'work', ...PROJECTS.map((p) => p.slug), 'skills', 'education', 'contact']);
   for (const id of PANEL_IDS) assert.match(home, new RegExp(`<section class="panel[^"]*" id="${id}" data-panel aria-labelledby="${id}-t"`), id);
   // the tiles, in the owner's order
-  assert.deepEqual([...home.matchAll(/<a class="tile" href="#([a-z]+)">/g)].map((m) => m[1]), ['about', 'experience', 'work', 'skills', 'education', 'contact']);
+  assert.deepEqual([...home.matchAll(/<a class="tile" href="#([a-z]+)" data-nodes/g)].map((m) => m[1]), ['about', 'experience', 'work', 'skills', 'education', 'contact']);
   for (const p of PROJECTS) assert.match(panel('work'), new RegExp(`href="#${p.slug}"`), `Work lists ${p.slug}`);
 });
 
@@ -170,4 +170,16 @@ test('every page loads only the fonts it uses', () => {
   const css = built('assets/css/dataforge.css');
   assert.doesNotMatch(css, /transition:\s*all\b/, 'no transition: all');
   assert.doesNotMatch(css, /space-grotesk|jetbrains/i);
+});
+
+test('the tiles say what is inside, and light as many nodes as there are things', () => {
+  const tiles = Object.fromEntries([...home.matchAll(/<a class="tile" href="#([a-z]+)" data-nodes="(\d+)">.*?tile__line">([^<]+)</g)].map((m) => [m[1], [Number(m[2]), m[3]]]));
+  assert.deepEqual(tiles, {
+    about: [1, 'Who I am, how I work'],
+    experience: [roles.length, '3 roles since 2023'],
+    work: [PROJECTS.length, '5 at work, 2 of my own'],
+    skills: [domains.length, '4 areas, data to AI'],
+    education: [1 + edu.certifications.length, 'B.Tech, 2 certifications'],
+    contact: [3, 'Email, LinkedIn, GitHub'],
+  });
 });

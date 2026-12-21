@@ -108,6 +108,11 @@
    towards it. Colours come from the theme tokens (--lattice-*), so it redraws when
    the theme changes.
 
+   It is also the site's map. Each tile owns a place on the sphere; pointing at a tile turns
+   the sphere to that place and lights as many nodes as the tile holds (seven for the seven
+   projects), joined like a constellation, while the rest dims. Closing a panel shows its
+   place for a moment, so this works on phones too.
+
    Budget: it animates only while it is on screen, uncovered by a panel, and the tab is visible;
    low-power devices and small screens get fewer nodes and 30 fps; reduced motion
    leaves one still frame. Seeded, so every load looks the same.
@@ -147,12 +152,19 @@
   /** @type {Array<{a:number,b:number,t:number,v:number,c:number}>} */ var pulses = [];
   /** @type {Array<{x:number,y:number,z:number,vx:number,vy:number,vz:number}>} */ var dust = [];
   /** @type {Array<[number, number, number, number]>} */ var grid = [];
+  // the places: for each tile, its nodes and the links that join them
+  /** @type {Array<{nodes:number[],links:Array<[number, number]>,yaw:number}>} */ var places = [];
+  var tiles = /** @type {HTMLElement[]} */ (Array.prototype.slice.call(document.querySelectorAll('[data-nodes]')));
+  var place = -1;       // the place being shown (kept while it fades), or -1
+  var showing = false;  // whether it should be shown now
+  var glow = 0;         // how far it has faded in, 0 to 1
+  var spin = 0.085;     // the sphere's turning speed, radians a second
 
   var W = 0, H = 0, DPR = 1, small = false, built = '';
   var CX = 0, CY = 0, S = 1, CAM = 4.4;
   var yaw = 0.6, pitch = 0.34, tYaw = 0, tPitch = 0, oYaw = 0, oPitch = 0;
   /** @type {HTMLCanvasElement[]} */ var sprites = [];
-  var T = { a: [56, 189, 248], b: [139, 92, 246], c: [52, 211, 153], edge: '148,184,230', dust: '203,213,225', light: false };
+  var T = { a: [56, 189, 248], b: [139, 92, 246], c: [52, 211, 153], edge: '148,184,230', dust: '203,213,225', on: '237,237,237', light: false };
   /** @param {string} v @param {number[]} fallback */
   var rgb = function (v, fallback) {
     var m = String(v || '').split(',').map(function (x) { return parseInt(x, 10); });
@@ -166,6 +178,7 @@
     T.c = rgb(cs.getPropertyValue('--lattice-c'), [52, 211, 153]);
     T.edge = rgb(cs.getPropertyValue('--lattice-edge'), [148, 184, 230]).join(',');
     T.dust = rgb(cs.getPropertyValue('--lattice-dust'), [203, 213, 225]).join(',');
+    T.on = rgb(cs.getPropertyValue('--lattice-on'), [237, 237, 237]).join(',');
     T.light = cs.getPropertyValue('--lattice-blend').trim() === 'source-over';
     sprites = [T.a, T.b, T.c].map(function (c) {
       var sp = document.createElement('canvas'), h = SPRITE / 2; sp.width = sp.height = SPRITE;
@@ -238,6 +251,34 @@
       dust.push({ x: Math.cos(ph) * rs * rad, y: u * rad, z: Math.sin(ph) * rs * rad, vx: (R() - 0.5) * 0.02, vy: (R() - 0.5) * 0.02, vz: (R() - 0.5) * 0.02 });
     }
     for (var g = -2.4; g <= 2.401; g += 0.4) { grid.push([g, -2.4, g, 2.4]); grid.push([-2.4, g, 2.4, g]); }
+
+    // places: evenly spaced around the sphere, at the height that faces the viewer
+    var PY = -0.33, PR = Math.sqrt(1 - PY * PY);
+    places = tiles.map(function (tile, i) {
+      var th = (i / tiles.length) * Math.PI * 2, want = Number(tile.getAttribute('data-nodes')) || 1;
+      var facing = function (/** @type {number} */ n) { var p = nodes[n]; return p.x * Math.cos(th) * PR + p.y * PY + p.z * Math.sin(th) * PR; };
+      var pool = shell.slice().sort(function (p, q) { return facing(q) - facing(p); });
+      // the node nearest the middle, then each time the one farthest from those chosen, so
+      // they are spread out and easy to count
+      var near = pool.slice(0, Math.max(want, Math.round(shell.length * 0.17))), chosen = [near[0]];
+      while (chosen.length < want) {
+        var best = near[0], far = -1;
+        near.forEach(function (n) { var d = Math.min.apply(null, chosen.map(function (c) { return d2(n, c); })); if (d > far) { far = d; best = n; } });
+        chosen.push(best);
+      }
+      // joined by the shortest set of links (as star maps are drawn): no crossings, no loops
+      /** @type {Array<[number, number]>} */ var links = [];
+      var joined = [chosen[0]];
+      while (joined.length < chosen.length) {
+        /** @type {[number, number]} */ var link2 = [0, 0]; var len = Infinity;
+        joined.forEach(function (a) { chosen.forEach(function (b) { if (joined.indexOf(b) < 0 && d2(a, b) < len) { len = d2(a, b); link2 = [a, b]; } }); });
+        links.push(link2); joined.push(link2[1]);
+      }
+      // turned so that the middle of the chosen nodes faces the viewer
+      var mx = 0, mz = 0;
+      chosen.forEach(function (n) { mx += nodes[n].x; mz += nodes[n].z; });
+      return { nodes: chosen, links: links, yaw: -Math.PI / 2 - Math.atan2(mz, mx) };
+    });
   };
 
   /* ---------- projection ---------- */
@@ -275,6 +316,10 @@
     g.clearRect(0, 0, W, H);
     var cyy = Math.cos(yaw + oYaw), syy = Math.sin(yaw + oYaw), pp = pitch + oPitch;
     cy = cyy; sy = syy; cp = Math.cos(pp); sp = Math.sin(pp);
+
+    // while a place is shown, everything else is drawn fainter
+    var dim = 1 - 0.62 * glow;
+    g.globalAlpha = dim;
 
     // floor grid
     g.lineWidth = 1;
@@ -365,10 +410,10 @@
       var rad = (m.core ? 2.1 : 1.3 + front * 1.9) * m.ps * (1 + lit * 0.9);
       if (front > 0.55 || m.core || lit > 0.05) {
         var gs = rad * (7 + lit * 3);
-        g.globalAlpha = Math.min(1, (m.core ? 0.32 : Math.max(0, (front - 0.5) * 0.7)) + lit * 0.7) * (T.light ? 0.55 : 1);
+        g.globalAlpha = dim * Math.min(1, (m.core ? 0.32 : Math.max(0, (front - 0.5) * 0.7)) + lit * 0.7) * (T.light ? 0.55 : 1);
         g.drawImage(sprites[lit > 0.3 ? 2 : m.core ? 1 : 0], m.px - gs / 2, m.py - gs / 2, gs, gs);
       }
-      g.globalAlpha = Math.min(1, 0.35 + front * 0.65 + lit * 0.4);
+      g.globalAlpha = dim * Math.min(1, 0.35 + front * 0.65 + lit * 0.4);
       g.fillStyle = 'rgb(' + (lit > 0.3 ? T.c : c) + ')';
       g.beginPath(); g.arc(m.px, m.py, rad, 0, Math.PI * 2); g.fill();
     }
@@ -381,13 +426,34 @@
         var x = A.px + (B.px - A.px) * tt, y = A.py + (B.py - A.py) * tt;
         var fz = 1 - ((A.pz + (B.pz - A.pz) * tt) + 1) / 2;
         var sz = (tr ? 9 - tr * 1.8 : 16) * (0.6 + fz * 0.7);
-        g.globalAlpha = (tr ? 0.5 - tr * 0.11 : 0.95) * (0.45 + fz * 0.55) * (T.light ? 0.75 : 1);
+        g.globalAlpha = dim * (tr ? 0.5 - tr * 0.11 : 0.95) * (0.45 + fz * 0.55) * (T.light ? 0.75 : 1);
         g.drawImage(sprites[pu.c], x - sz / 2, y - sz / 2, sz, sz);
       }
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
+    if (glow > 0.01 && places[place]) constellation(g, places[place]);
     void time;
+  };
+
+  /** the place being shown: its nodes and links, lit in the text colour over the dimmed sphere
+      @param {CanvasRenderingContext2D} g @param {{nodes:number[],links:Array<[number, number]>}} pl */
+  var constellation = function (g, pl) {
+    // a node on the far side stays faint until the sphere has turned it to the front
+    var show = function (/** @type {number} */ n) { return glow * Math.max(0, Math.min(1, 0.55 - nodes[n].pz * 1.1)); };
+    g.lineWidth = 1.5; g.lineCap = 'round';
+    pl.links.forEach(function (l) {
+      var p = nodes[l[0]], q = nodes[l[1]];
+      g.strokeStyle = 'rgba(' + T.on + ',' + (Math.min(show(l[0]), show(l[1])) * 0.6).toFixed(3) + ')';
+      g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.px + (q.px - p.px) * glow, p.py + (q.py - p.py) * glow); g.stroke();
+    });
+    pl.nodes.forEach(function (n) {
+      var p = nodes[n], a = show(n), r = Math.max(3.2, S * 0.024) * p.ps;
+      g.fillStyle = 'rgba(' + T.on + ',' + (a * 0.1).toFixed(3) + ')';
+      g.beginPath(); g.arc(p.px, p.py, r * 2.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(' + T.on + ',' + a.toFixed(3) + ')';
+      g.beginPath(); g.arc(p.px, p.py, r, 0, Math.PI * 2); g.fill();
+    });
   };
 
   /* ---------- the loop ---------- */
@@ -400,7 +466,14 @@
     last = now;
     // a sharper or softer screen (the window moved to another monitor): match its density
     if ((window.devicePixelRatio || 1) !== ratio) { ratio = window.devicePixelRatio || 1; layout(); }
-    yaw += dt * 0.085;
+    // turn to the place being shown (a spring, so it sets off and settles gently), or drift
+    if (showing && places[place]) {
+      var off = places[place].yaw - (yaw + oYaw);
+      off -= Math.PI * 2 * Math.round(off / (Math.PI * 2));   // the short way round
+      spin += (off * 14 - spin * 7.5) * dt;
+    } else spin += (0.085 - spin) * (1 - Math.exp(-dt * 3));
+    yaw += dt * spin;
+    glow += ((showing ? 1 : 0) - glow) * (1 - Math.exp(-dt * (showing ? 6 : 4)));
     oYaw += (tYaw - oYaw) * 0.04; oPitch += (tPitch - oPitch) * 0.04;
     for (var k = 0; k < pulses.length; k++) {
       var pu = pulses[k];
@@ -425,6 +498,7 @@
   /** @param {number} dt */
   var cascade = function (dt) {
     clock += dt;
+    if (showing) nextWave = Math.max(nextWave, clock + 0.8);   // nothing else fires meanwhile
     if (clock >= nextWave) { ignite(Math.floor(Math.random() * nodes.length)); nextWave = clock + 1.4 + Math.random() * 2.2; }
     for (var q = queue.length - 1; q >= 0; q--) {
       var it = queue[q];
@@ -472,6 +546,22 @@
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', function () { pOn = false; });
   }
+  // tiles: show a tile's place while it is pointed at, and for a moment when it takes focus
+  // (from the keyboard, or because its panel has just closed)
+  var timer = 0;
+  /** @param {number} i a tile, or -1 for none @param {number} [ms] show it only this long */
+  var show = function (i, ms) {
+    window.clearTimeout(timer);
+    showing = i >= 0;
+    if (showing) { place = i; cv.setAttribute('data-lit', String(places[i].nodes.length)); } else cv.removeAttribute('data-lit');
+    if (showing && ms) timer = window.setTimeout(function () { show(-1); }, ms);
+  };
+  tiles.forEach(function (tile, i) {
+    var over = false;
+    tile.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; show(i); } });
+    tile.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { over = false; show(-1); } });
+    tile.addEventListener('focus', function () { show(i, over ? 0 : 2800); });
+  });
   // a new theme: new colours, and a fresh still frame when nothing is animating
   document.addEventListener('df:theme', function () { readTheme(); if (!running && layout()) draw(0); });
   sync();
